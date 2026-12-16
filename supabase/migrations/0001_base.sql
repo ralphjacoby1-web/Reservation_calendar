@@ -140,3 +140,9 @@ begin
   end loop;
 end;
 $$;
+
+-- Acceso de la app a las tablas. Los proyectos nuevos de Supabase ya no dan
+-- estos permisos solos, y sin ellos todo falla con "permission denied".
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
