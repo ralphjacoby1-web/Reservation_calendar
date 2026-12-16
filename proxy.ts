@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Rutas que se pueden abrir sin login.
-const PUBLIC_PATHS = ["/login", "/api/ical/"];
+// /api/cron/ se protege con su propio secreto (CRON_SECRET).
+const PUBLIC_PATHS = ["/login", "/api/ical/", "/api/cron/"];
 
 // Acceso literal a cada variable para que Next.js las resuelva bien.
 const requiredEnv = () => ({

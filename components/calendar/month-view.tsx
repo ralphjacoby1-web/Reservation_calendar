@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { monthOf, weeksOfMonth, WEEKDAYS_SHORT } from "@/lib/dates";
-import type { Booking, Property } from "@/lib/types";
+import { bookingColor, CONFLICT_BACKGROUND, SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
 
 /** Vista mensual clásica (lunes a domingo), un color por propiedad. */
 export function MonthView({
@@ -60,9 +60,13 @@ export function MonthView({
                         key={b.id}
                         href={`/reservas/${b.id}`}
                         className="block truncate rounded px-1 text-[11px] font-medium text-white hover:brightness-110"
-                        style={{ background: b.status === "conflicto" ? "var(--danger)" : p.color }}
-                        title={`${p.name}: ${b.guest_name}`}
+                        style={{
+                          background: b.status === "conflicto" ? CONFLICT_BACKGROUND : bookingColor(b, p),
+                          borderLeft: `4px solid ${p.color}`,
+                        }}
+                        title={`${p.name}: ${b.guest_name} · ${SOURCE_LABELS[b.source]}${b.status === "conflicto" ? " · CONFLICTO" : ""}`}
                       >
+                        {b.status === "conflicto" ? "⚠ " : ""}
                         {b.check_in === day ? "→ " : ""}
                         {b.guest_name} · {p.name}
                       </Link>

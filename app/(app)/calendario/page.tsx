@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { GridView } from "@/components/calendar/grid-view";
 import { MonthView } from "@/components/calendar/month-view";
-import { getBookingsInRange, getProperties } from "@/lib/data";
+import { ConflictsBanner } from "@/components/calendar/conflicts-banner";
+import { Legend } from "@/components/calendar/legend";
+import { getBookingsInRange, getConflicts, getProperties } from "@/lib/data";
 import { addDays, formatMonth, isMonth, monthEnd, monthOf, monthStart, shiftMonth, todayAR } from "@/lib/dates";
 
 type View = "grilla" | "mes";
@@ -20,7 +22,10 @@ export default async function CalendarPage({
   const properties = sp.propiedad ? allProperties.filter((p) => p.id === sp.propiedad) : allProperties;
 
   // La vista mensual muestra hasta 6 días antes y después del mes.
-  const bookings = await getBookingsInRange(addDays(monthStart(month), -7), addDays(monthEnd(month), 7));
+  const [bookings, conflicts] = await Promise.all([
+    getBookingsInRange(addDays(monthStart(month), -7), addDays(monthEnd(month), 7)),
+    getConflicts(today),
+  ]);
 
   const href = (changes: Partial<{ mes: string; vista: View; propiedad: string | null }>) => {
     const params = new URLSearchParams();
@@ -79,6 +84,8 @@ export default async function CalendarPage({
         </Link>
       </div>
 
+      <ConflictsBanner conflicts={conflicts} properties={allProperties} />
+
       {allProperties.length === 0 && (
         <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
           Todavía no hay propiedades cargadas, por eso el calendario está vacío.{" "}
@@ -96,6 +103,9 @@ export default async function CalendarPage({
       ) : (
         <MonthView month={month} today={today} properties={properties} bookings={bookings} />
       )}
+      <div className="mt-3">
+        <Legend />
+      </div>
     </div>
   );
 }

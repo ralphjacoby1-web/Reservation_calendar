@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { daysOfMonth, formatDate, spanInMonth, weekdayMon0, WEEKDAYS_SHORT } from "@/lib/dates";
-import { SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
+import { bookingColor, CONFLICT_BACKGROUND, SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
 
 /** Grilla: una fila por propiedad, una columna por día del mes. */
 export function GridView({
@@ -72,7 +72,7 @@ export function GridView({
                   style={{
                     gridRow: row,
                     gridColumn: `${span.start + 2} / ${span.end + 2}`,
-                    background: conflict ? "var(--danger)" : p.color,
+                    background: conflict ? CONFLICT_BACKGROUND : bookingColor(b, p),
                   }}
                   title={`${b.guest_name} · ${formatDate(b.check_in)} → ${formatDate(b.check_out)} · ${SOURCE_LABELS[b.source]}${conflict ? " · CONFLICTO" : ""}`}
                   className={`z-10 my-2 flex items-center overflow-hidden px-2 text-xs font-medium whitespace-nowrap text-white shadow-sm hover:brightness-110 ${
@@ -81,7 +81,9 @@ export function GridView({
                 >
                   {conflict ? "⚠ " : ""}
                   {b.guest_name}
-                  {b.source !== "manual" && <span className="ml-1 opacity-75">({SOURCE_LABELS[b.source]})</span>}
+                  {b.source !== "manual" && !b.guest_name.startsWith(SOURCE_LABELS[b.source]) && (
+                    <span className="ml-1 opacity-75">({SOURCE_LABELS[b.source]})</span>
+                  )}
                 </Link>
               );
             }),

@@ -25,6 +25,8 @@ export function BookingForm({
   const [price, setPrice] = useState(defaults.total_price != null ? String(defaults.total_price) : "");
   const [deposit, setDeposit] = useState(defaults.deposit ? String(defaults.deposit) : "");
   const [currency, setCurrency] = useState<Currency>(defaults.currency ?? "ARS");
+  // Las importadas de Airbnb/Booking: propiedad, fechas y origen los maneja la plataforma.
+  const imported = Boolean(defaults.source && defaults.source !== "manual");
 
   const n = isIsoDate(checkIn) && isIsoDate(checkOut) && checkOut > checkIn ? nights(checkIn, checkOut) : null;
   const p = parseMoney(price);
@@ -37,7 +39,14 @@ export function BookingForm({
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Field label="Propiedad">
-          <select name="property_id" defaultValue={defaults.property_id ?? ""} required className={inputClass}>
+          {imported && <input type="hidden" name="property_id" value={defaults.property_id} />}
+          <select
+            name={imported ? undefined : "property_id"}
+            defaultValue={defaults.property_id ?? ""}
+            required
+            disabled={imported}
+            className={inputClass}
+          >
             <option value="" disabled>
               Elegir…
             </option>
@@ -55,6 +64,7 @@ export function BookingForm({
             value={checkIn}
             onChange={(e) => setCheckIn(e.target.value)}
             required
+            readOnly={imported}
             className={inputClass}
           />
         </Field>
@@ -66,6 +76,7 @@ export function BookingForm({
             min={checkIn || undefined}
             onChange={(e) => setCheckOut(e.target.value)}
             required
+            readOnly={imported}
             className={inputClass}
           />
         </Field>
@@ -90,13 +101,17 @@ export function BookingForm({
       </section>
 
       <section className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <Field label="Origen">
-          <select name="origin" defaultValue={defaults.origin ?? "directa"} className={inputClass}>
-            <option value="directa">Directa</option>
-            <option value="whatsapp">WhatsApp</option>
-            <option value="inmobiliaria">Inmobiliaria</option>
-          </select>
-        </Field>
+        {imported ? (
+          <input type="hidden" name="origin" value="directa" />
+        ) : (
+          <Field label="Origen">
+            <select name="origin" defaultValue={defaults.origin ?? "directa"} className={inputClass}>
+              <option value="directa">Directa</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="inmobiliaria">Inmobiliaria</option>
+            </select>
+          </Field>
+        )}
         <Field label="Moneda">
           <select
             name="currency"
