@@ -4,7 +4,30 @@ import { NextResponse, type NextRequest } from "next/server";
 // Rutas que se pueden abrir sin login.
 const PUBLIC_PATHS = ["/login", "/api/ical/"];
 
+// Acceso literal a cada variable para que Next.js las resuelva bien.
+const requiredEnv = () => ({
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+});
+
+function missingEnvResponse(missing: string[]) {
+  const html = `<!doctype html><html lang="es"><meta charset="utf-8"><title>Falta configuración</title>
+<body style="font-family:system-ui;max-width:640px;margin:4rem auto;padding:0 1rem;line-height:1.5">
+<h1>Falta configurar la app</h1>
+<p>No están cargadas estas variables de entorno en Vercel (o se cargaron después del último despliegue):</p>
+<ul>${missing.map((m) => `<li><code>${m}</code></li>`).join("")}</ul>
+<p>Cargalas en Vercel → Settings → Environment Variables, tildando <b>Production</b> y <b>Preview</b>, y después hacé <b>Redeploy</b>.</p>
+</body></html>`;
+  return new NextResponse(html, { status: 500, headers: { "content-type": "text/html; charset=utf-8" } });
+}
+
 export async function proxy(request: NextRequest) {
+  const missing = Object.entries(requiredEnv())
+    .filter(([, value]) => !value)
+    .map(([name]) => name);
+  if (missing.length) return missingEnvResponse(missing);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
