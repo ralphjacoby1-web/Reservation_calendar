@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, ErrorList, Field, inputClass } from "@/components/ui";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { login, type LoginState } from "./actions";
 
 export function LoginForm() {
@@ -15,8 +16,11 @@ export function LoginForm() {
         <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
       </Field>
       <ErrorList errors={state?.error ? [state.error] : undefined} />
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" disabled={pending} className="h-10 w-full">
         {pending ? "Entrando…" : "Entrar"}
+        {!pending && (
+          <ArrowRightIcon className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" />
+        )}
       </Button>
     </form>
   );

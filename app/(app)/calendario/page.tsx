@@ -3,10 +3,19 @@ import { GridView } from "@/components/calendar/grid-view";
 import { MonthView } from "@/components/calendar/month-view";
 import { ConflictsBanner } from "@/components/calendar/conflicts-banner";
 import { Legend } from "@/components/calendar/legend";
+import { buttonClass, Callout, NudgeIcon } from "@/components/ui";
+import { ChevronLeftIcon, ChevronRightIcon, HomeIcon, PlusIcon } from "@/components/ui/icons";
 import { getBookingsInRange, getConflicts, getProperties } from "@/lib/data";
 import { addDays, formatMonth, isMonth, monthEnd, monthOf, monthStart, shiftMonth, todayAR } from "@/lib/dates";
 
 type View = "grilla" | "mes";
+
+const chip = (active: boolean) =>
+  `inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 ease-out ${
+    active
+      ? "border-primary bg-primary text-primary-foreground"
+      : "border-border bg-surface-2 text-muted hover:border-border-strong hover:text-foreground"
+  }`;
 
 export default async function CalendarPage({
   searchParams,
@@ -36,75 +45,98 @@ export default async function CalendarPage({
     return `/calendario?${params}`;
   };
 
-  const tab = (active: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm ${active ? "bg-primary text-primary-foreground" : "hover:bg-background"}`;
+  const seg = (active: boolean) =>
+    `inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors duration-150 ease-out ${
+      active
+        ? "bg-surface-3 font-medium text-foreground shadow-sm ring-1 ring-border/80"
+        : "text-muted hover:text-foreground"
+    }`;
+  const iconBtn =
+    "grid size-9 place-items-center rounded-lg border border-border bg-surface-2 text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-3 hover:text-foreground";
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <Link href={href({ mes: shiftMonth(month, -1) })} className={tab(false)} aria-label="Mes anterior">
-            ‹
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-1.5">
+          <Link href={href({ mes: shiftMonth(month, -1) })} className={iconBtn} aria-label="Mes anterior">
+            <ChevronLeftIcon />
           </Link>
-          <Link href={href({ mes: monthOf(today) })} className={tab(false)}>
+          <Link href={href({ mes: monthOf(today) })} className={buttonClass("secondary", "px-3")}>
             Hoy
           </Link>
-          <Link href={href({ mes: shiftMonth(month, 1) })} className={tab(false)} aria-label="Mes siguiente">
-            ›
+          <Link href={href({ mes: shiftMonth(month, 1) })} className={iconBtn} aria-label="Mes siguiente">
+            <ChevronRightIcon />
           </Link>
         </div>
-        <h1 className="min-w-48 text-2xl font-semibold">{formatMonth(month)}</h1>
+        <h1 className="min-w-48 text-2xl font-semibold tracking-tight">{formatMonth(month)}</h1>
 
-        <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
-          <Link href={href({ vista: "grilla" })} className={tab(view === "grilla")}>
-            Grilla
-          </Link>
-          <Link href={href({ vista: "mes" })} className={tab(view === "mes")}>
-            Mes
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <div className="flex gap-0.5 rounded-lg bg-white/[0.06] p-0.5" role="tablist" aria-label="Vista">
+            <Link
+              href={href({ vista: "grilla" })}
+              className={seg(view === "grilla")}
+              aria-current={view === "grilla" ? "page" : undefined}
+            >
+              Grilla
+            </Link>
+            <Link
+              href={href({ vista: "mes" })}
+              className={seg(view === "mes")}
+              aria-current={view === "mes" ? "page" : undefined}
+            >
+              Mes
+            </Link>
+          </div>
+          <Link href="/reservas/nueva" className={buttonClass("primary")}>
+            <NudgeIcon>
+              <PlusIcon />
+            </NudgeIcon>
+            Nueva reserva
           </Link>
         </div>
+      </div>
 
-        {allProperties.length > 1 && (
-          <div className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface p-1">
-            <Link href={href({ propiedad: null })} className={tab(!sp.propiedad)}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {allProperties.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs font-medium text-subtle">Propiedad</span>
+            <Link href={href({ propiedad: null })} className={chip(!sp.propiedad)}>
               Todas
             </Link>
             {allProperties.map((p) => (
-              <Link key={p.id} href={href({ propiedad: p.id })} className={`${tab(sp.propiedad === p.id)} flex items-center gap-1.5`}>
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
+              <Link key={p.id} href={href({ propiedad: p.id })} className={chip(sp.propiedad === p.id)}>
+                <span className="size-2 rounded-full" style={{ background: p.color }} />
                 {p.name}
               </Link>
             ))}
           </div>
+        ) : (
+          <span />
         )}
-
-        <Link href="/reservas/nueva" className="ml-auto rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
-          + Nueva reserva
-        </Link>
+        <Legend />
       </div>
 
       <ConflictsBanner conflicts={conflicts} properties={allProperties} />
 
       {allProperties.length === 0 && (
-        <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+        <Callout tone="accent" icon={<HomeIcon className="size-4 text-accent" />}>
           Todavía no hay propiedades cargadas, por eso el calendario está vacío.{" "}
-          <Link href="/propiedades" className="font-medium text-primary underline">
+          <Link href="/propiedades" className="font-medium underline underline-offset-2">
             Agregá la primera propiedad
           </Link>{" "}
           y después tocá un día para cargar una reserva.
-        </div>
+        </Callout>
       )}
       {view === "grilla" && allProperties.length > 0 ? (
         <>
           <GridView month={month} today={today} properties={properties} bookings={bookings} />
-          <p className="mt-2 text-xs text-muted">Tocá un día vacío para cargar una reserva, o una reserva para verla o editarla.</p>
+          <p className="text-xs text-subtle">
+            Tocá un día vacío para cargar una reserva, o una reserva para verla o editarla.
+          </p>
         </>
       ) : (
         <MonthView month={month} today={today} properties={properties} bookings={bookings} />
       )}
-      <div className="mt-3">
-        <Legend />
-      </div>
     </div>
   );
 }

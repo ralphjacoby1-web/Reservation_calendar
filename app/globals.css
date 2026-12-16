@@ -1,37 +1,128 @@
 @import "tailwindcss";
 
 /*
- * Tema de la app. Para aplicar el diseño de la Fase 4 se cambian estas
- * variables (y los componentes de components/ui), sin tocar la lógica.
+ * Tema de la app (Fase 4): oscuro, superficies gris carbón y acentos blancos.
+ * Para ajustar colores se cambian estas variables, sin tocar la lógica.
  */
 :root {
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --danger: #dc2626;
-  --weekend: #f1f5f9;
-  --today: #fef3c7;
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --sidebar: #0d0d0d;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --surface-3: #232323;
+  --input: #0f0f0f;
+  --foreground: #fafafa;
+  --muted: #a3a3a3;
+  --subtle: #737373;
+  --border: #262626;
+  --border-strong: #3a3a3a;
+  --primary: #fafafa;
+  --primary-hover: #e5e5e5;
+  --primary-foreground: #0a0a0a;
+  --accent: #e5e5e5;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --weekend: rgb(255 255 255 / 0.025);
+  --today: #fafafa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-sidebar: var(--sidebar);
+  --color-input: var(--input);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-success: var(--success);
   --color-weekend: var(--weekend);
   --color-today: var(--today);
   --font-sans: var(--font-app-sans);
+
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-pop: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+
+  --animate-pop-in: pop-in 160ms ease-out;
+  --animate-fade-in: fade-in 160ms ease-out;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+html {
+  /* Permite animar la altura de los acordeones (<details>). */
+  interpolate-size: allow-keywords;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Luz muy suave arriba, para que el fondo no sea un negro plano. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 70% -10%, rgb(255 255 255 / 0.04), transparent 70%),
+    var(--background);
+}
+
+/* Acordeones: animación suave de apertura. */
+details.disclosure::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 200ms ease-out,
+    content-visibility 200ms allow-discrete;
+}
+details.disclosure[open]::details-content {
+  block-size: auto;
+}
+details.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+details.disclosure[open] > summary .disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  details.disclosure::details-content {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { TrashIcon } from "@/components/ui/icons";
 import { deleteProperty } from "./actions";
 
 export function DeletePropertyButton({ id, name, bookings }: { id: string; name: string; bookings: number }) {
@@ -15,7 +16,10 @@ export function DeletePropertyButton({ id, name, bookings }: { id: string; name:
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button className="text-sm text-danger hover:underline">Borrar</button>
+      <button className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-danger transition-colors duration-150 hover:bg-danger/[0.07]">
+        <TrashIcon className="size-3.5" />
+        Borrar
+      </button>
     </form>
   );
 }

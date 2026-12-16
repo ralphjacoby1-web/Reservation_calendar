@@ -15,9 +15,9 @@ export default async function NewBookingPage({
 
   if (properties.length === 0) {
     return (
-      <Card>
+      <Card className="max-w-xl text-sm">
         Primero hay que cargar una propiedad.{" "}
-        <Link href="/propiedades" className="text-primary underline">
+        <Link href="/propiedades" className="font-medium underline underline-offset-2">
           Ir a propiedades
         </Link>
       </Card>
@@ -25,8 +25,10 @@ export default async function NewBookingPage({
   }
 
   return (
-    <div className="max-w-4xl">
-      <PageTitle>Nueva reserva</PageTitle>
+    <div className="max-w-5xl">
+      <PageTitle description="Cargá una reserva manual. No se puede superponer con otra de la misma propiedad.">
+        Nueva reserva
+      </PageTitle>
       <Card>
         <BookingForm
           properties={properties}
