@@ -65,3 +65,12 @@ describe("migración", () => {
     expect(r.rows[0].full_name).toBe("Ana");
   });
 });
+
+describe("migración repetida", () => {
+  it("se puede volver a correr sin error", async () => {
+    const sql = readFileSync(path.join(__dirname, "../supabase/migrations/0001_base.sql"), "utf8");
+    await expect(db.exec(sql)).resolves.toBeTruthy();
+    const r = await db.query<{ n: number }>(`select count(*)::int as n from properties`);
+    expect(r.rows[0].n).toBe(2);
+  });
+});

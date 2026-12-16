@@ -1,10 +1,10 @@
 -- Fase 1: propiedades, reservas, pagos, perfiles y permisos.
--- Pegar completo en Supabase → SQL Editor → Run (o `supabase db push`).
+-- Pegar completo en Supabase → SQL Editor → Run. Se puede volver a correr sin error.
 
 create extension if not exists btree_gist;
 
 -- ───────────── Propiedades ─────────────
-create table public.properties (
+create table if not exists public.properties (
   id           uuid primary key default gen_random_uuid(),
   name         text not null check (length(trim(name)) > 0),
   color        text not null default '#3b82f6',
@@ -17,7 +17,7 @@ create table public.properties (
 );
 
 -- ───────────── Fuentes iCal (Fase 2) ─────────────
-create table public.ical_sources (
+create table if not exists public.ical_sources (
   id             uuid primary key default gen_random_uuid(),
   property_id    uuid not null references public.properties(id) on delete cascade,
   platform       text not null check (platform in ('airbnb', 'booking', 'otro')),
@@ -29,7 +29,7 @@ create table public.ical_sources (
 
 -- ───────────── Reservas ─────────────
 -- check_out es el día de salida: esa noche NO cuenta como ocupada.
-create table public.bookings (
+create table if not exists public.bookings (
   id           uuid primary key default gen_random_uuid(),
   property_id  uuid not null references public.properties(id) on delete cascade,
   check_in     date not null,
@@ -57,9 +57,9 @@ create table public.bookings (
   ) where (status = 'confirmada')
 );
 
-create index bookings_dates_idx on public.bookings (check_in, check_out);
+create index if not exists bookings_dates_idx on public.bookings (check_in, check_out);
 
-create function public.set_updated_at() returns trigger
+create or replace function public.set_updated_at() returns trigger
 language plpgsql as $$
 begin
   new.updated_at := now();
@@ -67,11 +67,12 @@ begin
 end;
 $$;
 
+drop trigger if exists bookings_updated_at on public.bookings;
 create trigger bookings_updated_at before update on public.bookings
   for each row execute function public.set_updated_at();
 
 -- ───────────── Pagos (Fase 3) ─────────────
-create table public.payments (
+create table if not exists public.payments (
   id         uuid primary key default gen_random_uuid(),
   booking_id uuid not null references public.bookings(id) on delete cascade,
   paid_on    date not null default current_date,
@@ -83,27 +84,39 @@ create table public.payments (
 );
 
 -- ───────────── Perfiles ─────────────
-create table public.profiles (
+create table if not exists public.profiles (
   id        uuid primary key references auth.users(id) on delete cascade,
   email     text,
   full_name text,
   phone     text
 );
 
-create function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.profiles (id, email, full_name)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data ->> 'full_name', ''));
+  values (new.id, new.email, coalesce(new.raw_user_meta_data ->> 'full_name', ''))
+  on conflict (id) do nothing;
+  return new;
+exception when others then
+  -- Nunca bloquear la creación de un usuario por el perfil.
+  raise warning 'handle_new_user (%): %', sqlstate, sqlerrm;
   return new;
 end;
 $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Perfiles de usuarios que ya existían antes de correr este script.
+insert into public.profiles (id, email, full_name)
+select u.id, u.email, coalesce(u.raw_user_meta_data ->> 'full_name', '')
+from auth.users u
+on conflict (id) do nothing;
+
 -- ───────────── Registro de sincronizaciones (Fase 2) ─────────────
-create table public.sync_runs (
+create table if not exists public.sync_runs (
   id         bigserial primary key,
   source_id  uuid references public.ical_sources(id) on delete cascade,
   started_at timestamptz not null default now(),
@@ -121,6 +134,7 @@ declare t text;
 begin
   foreach t in array array['properties', 'ical_sources', 'bookings', 'payments', 'profiles', 'sync_runs'] loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "usuarios logueados" on public.%I', t);
     execute format(
       'create policy "usuarios logueados" on public.%I for all to authenticated using (true) with check (true)', t);
   end loop;
