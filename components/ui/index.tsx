@@ -22,7 +22,7 @@ export function PageTitle({
 }
 
 /** Superficie principal: blanco translúcido con desenfoque sobre el fondo cálido. */
-export const glass = "border border-border/80 bg-white/[0.88] shadow-soft";
+export const glass = "border border-border/80 bg-surface shadow-soft";
 
 export function Card({
   children,
@@ -64,13 +64,13 @@ type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 export const buttonStyles: Record<Variant, string> = {
   primary: "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
-  secondary: "border border-border bg-white/80 text-foreground hover:border-border-strong hover:bg-white",
+  secondary: "border border-border bg-surface-2 text-foreground hover:border-border-strong hover:bg-surface-3",
   danger: "bg-danger text-white shadow-sm hover:bg-danger/90",
-  ghost: "text-muted hover:bg-black/[0.04] hover:text-foreground",
+  ghost: "text-muted hover:bg-white/[0.06] hover:text-foreground",
 };
 
 export const buttonBase =
-  "group inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-zinc-900/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
+  "group inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
 
 export function buttonClass(variant: Variant = "primary", className = "") {
   return `${buttonBase} ${buttonStyles[variant]} ${className}`;
@@ -92,7 +92,7 @@ export function NudgeIcon({ children }: { children: ReactNode }) {
 }
 
 export const inputClass =
-  "w-full h-9 rounded-lg border border-[#ddd7ce] bg-white/90 px-3 text-sm text-foreground placeholder:text-subtle/70 transition-[border-color,box-shadow] duration-150 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 focus:outline-none read-only:bg-surface-2 disabled:bg-surface-2 disabled:text-muted [&:is(textarea)]:h-auto [&:is(textarea)]:py-2";
+  "w-full h-9 rounded-lg border border-border-strong bg-input px-3 text-sm text-foreground placeholder:text-subtle/70 transition-[border-color,box-shadow] duration-150 focus:border-zinc-500 focus:ring-2 focus:ring-white/10 focus:outline-none read-only:bg-surface-2 disabled:bg-surface-2 disabled:text-muted [&:is(textarea)]:h-auto [&:is(textarea)]:py-2";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
@@ -143,7 +143,7 @@ export function Callout({
   className?: string;
 }) {
   const tones = {
-    neutral: "border-border bg-white/60 text-muted",
+    neutral: "border-border bg-surface text-muted",
     danger: "border-danger/30 bg-danger/[0.06] text-danger",
     accent: "border-accent/30 bg-accent/[0.07] text-foreground",
   }[tone];
@@ -172,7 +172,7 @@ export function Disclosure({
       open={defaultOpen}
       className={`disclosure group/d rounded-xl border border-border/80 bg-surface-2/70 ${className}`}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 select-none hover:bg-black/[0.02]">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 select-none hover:bg-white/[0.03]">
         <ChevronRightIcon className="disclosure-chevron size-4 text-subtle transition-transform duration-200 ease-out" />
         {title}
       </summary>
@@ -203,7 +203,7 @@ export function Badge({
 export function ColorDot({ color, className = "size-2.5" }: { color: string; className?: string }) {
   return (
     <span
-      className={`inline-block shrink-0 rounded-full ring-2 ring-white ${className}`}
+      className={`inline-block shrink-0 rounded-full ${className}`}
       style={{ background: color }}
     />
   );

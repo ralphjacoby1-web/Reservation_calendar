@@ -46,12 +46,12 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border/80 bg-white/60 transition-[width] duration-200 ease-out ${
+        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border/80 bg-sidebar transition-[width] duration-200 ease-out ${
           collapsed ? "w-[68px]" : "w-[240px]"
         }`}
       >
         <div className={`flex h-14 items-center gap-2.5 px-4 ${collapsed ? "justify-center px-0" : ""}`}>
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-white shadow-sm">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <CalendarIcon className="size-4" />
           </span>
           {!collapsed && (
@@ -86,8 +86,8 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
                           collapsed ? "justify-center" : ""
                         } ${
                           active
-                            ? "bg-white font-semibold text-foreground shadow-sm ring-1 ring-border/80"
-                            : "text-muted hover:bg-black/[0.035] hover:text-foreground"
+                            ? "bg-surface-3 font-semibold text-foreground shadow-sm ring-1 ring-border/80"
+                            : "text-muted hover:bg-white/[0.06] hover:text-foreground"
                         }`}
                       >
                         <Icon className={`size-[18px] shrink-0 ${active ? "text-accent" : ""}`} />
@@ -122,14 +122,14 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
             onClick={toggle}
             aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
             title={collapsed ? "Expandir menú" : "Contraer menú"}
-            className="grid size-8 place-items-center rounded-lg text-subtle transition-colors duration-150 hover:bg-black/[0.04] hover:text-foreground"
+            className="grid size-8 place-items-center rounded-lg text-subtle transition-colors duration-150 hover:bg-white/[0.06] hover:text-foreground"
           >
             <SidebarIcon className="size-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-9 w-full max-w-sm items-center gap-2 rounded-lg border border-border bg-white/70 px-3 text-sm text-subtle transition-colors duration-150 hover:border-border-strong hover:bg-white"
+            className="flex h-9 w-full max-w-sm items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 text-sm text-subtle transition-colors duration-150 hover:border-border-strong hover:bg-surface-3"
           >
             <SearchIcon className="size-4" />
             <span className="flex-1 text-left">Ir a…</span>

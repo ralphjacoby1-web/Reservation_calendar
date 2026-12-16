@@ -20,7 +20,7 @@ export default async function UsersPage() {
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-y border-border bg-[#f7f5f2]/80 text-left text-xs font-medium text-subtle">
+            <tr className="border-y border-border bg-surface-2 text-left text-xs font-medium text-subtle">
               <th className="px-5 py-2.5 font-medium">Nombre</th>
               <th className="px-5 py-2.5 font-medium">Email</th>
               <th className="px-5 py-2.5 text-right font-medium">Acciones</th>
@@ -32,7 +32,7 @@ export default async function UsersPage() {
               return (
                 <tr
                   key={p.id}
-                  className="border-b border-[#ece7df] transition-colors duration-150 last:border-b-0 hover:bg-black/[0.02]"
+                  className="border-b border-border/70 transition-colors duration-150 last:border-b-0 hover:bg-white/[0.03]"
                 >
                   <td className="px-5 py-3">
                     <span className="flex items-center gap-2.5">
@@ -41,7 +41,7 @@ export default async function UsersPage() {
                       </span>
                       <span className="font-medium">{p.full_name || "Sin nombre"}</span>
                       {p.id === user.id && (
-                        <span className="rounded-md bg-black/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-muted">
+                        <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[11px] font-semibold text-muted">
                           vos
                         </span>
                       )}
@@ -68,7 +68,7 @@ export default async function UsersPage() {
       </Card>
 
       <Disclosure
-        className="bg-white/80"
+        className="bg-surface-2"
         title={
           <span className="flex items-center gap-2">
             <KeyIcon className="size-4 text-subtle" />

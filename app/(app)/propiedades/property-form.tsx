@@ -35,7 +35,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           name="color"
           list="property-colors"
           defaultValue={property?.color ?? COLORS[(nextOrder ?? 0) % COLORS.length]}
-          className="h-9 w-14 cursor-pointer rounded-lg border border-[#ddd7ce] bg-white/90 p-1"
+          className="h-9 w-14 cursor-pointer rounded-lg border border-border-strong bg-input p-1"
         />
       </label>
       <label className="block">
@@ -52,7 +52,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           type="checkbox"
           name="active"
           defaultChecked={property?.active ?? true}
-          className="size-4 accent-zinc-900"
+          className="size-4 accent-zinc-100"
         />
         Activa
       </label>

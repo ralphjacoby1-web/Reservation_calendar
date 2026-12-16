@@ -64,14 +64,14 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/25 px-4 pt-[14vh] backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-[2px] animate-fade-in"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Búsqueda rápida"
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-white/95 shadow-pop backdrop-blur-xl animate-pop-in"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-surface shadow-pop backdrop-blur-xl animate-pop-in"
       >
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <SearchIcon className="size-4 text-subtle" />
@@ -120,7 +120,7 @@ function Palette({ onClose }: { onClose: () => void }) {
                   onMouseMove={() => setIndex(i)}
                   onClick={() => go(c)}
                   className={`group flex h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm transition-colors duration-100 ${
-                    i === active ? "bg-black/[0.05] text-foreground" : "text-muted"
+                    i === active ? "bg-white/[0.08] text-foreground" : "text-muted"
                   }`}
                 >
                   <Icon className="size-4 shrink-0" />

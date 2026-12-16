@@ -14,7 +14,7 @@ const dateTime = new Intl.DateTimeFormat("es-AR", {
 });
 
 function StatusPill({ source }: { source?: IcalSource }) {
-  if (!source) return <Badge className="bg-black/[0.06] text-muted">Sin link</Badge>;
+  if (!source) return <Badge className="bg-white/[0.08] text-muted">Sin link</Badge>;
   if (source.last_error)
     return (
       <Badge className="bg-danger/10 text-danger">
@@ -136,7 +136,7 @@ export default async function SyncPage() {
                     {token && (
                       <Disclosure
                         defaultOpen={!source}
-                        className="bg-white/70"
+                        className="bg-surface-2"
                         title={
                           <span className="flex items-center gap-2">
                             <LinkIcon className="size-4 text-subtle" />

@@ -30,7 +30,7 @@ export default async function PropertiesPage() {
                     <ColorDot color={p.color} className="size-3" />
                     <span className="truncate text-sm font-semibold">{p.name}</span>
                     {!p.active && (
-                      <span className="rounded-md bg-black/[0.06] px-1.5 py-0.5 text-[11px] font-semibold text-muted">
+                      <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[11px] font-semibold text-muted">
                         Inactiva
                       </span>
                     )}

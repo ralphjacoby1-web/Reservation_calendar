@@ -39,17 +39,17 @@ export function MonthView({
               <div
                 key={day}
                 className={`group/cell min-h-30 border-b border-l border-border/70 p-1.5 first:border-l-0 ${
-                  inMonth ? "" : "bg-black/[0.025] text-subtle"
+                  inMonth ? "" : "bg-white/[0.02] text-subtle"
                 } ${day === today ? "bg-today/[0.07]" : ""}`}
               >
                 <Link
                   href={`/reservas/nueva?desde=${day}`}
                   title="Nueva reserva"
-                  className="mb-1 inline-flex h-6 items-center gap-1 rounded-full pr-1.5 text-xs tabular-nums transition-colors duration-150 hover:bg-black/[0.05]"
+                  className="mb-1 inline-flex h-6 items-center gap-1 rounded-full pr-1.5 text-xs tabular-nums transition-colors duration-150 hover:bg-white/[0.08]"
                 >
                   <span
                     className={`grid size-6 place-items-center rounded-full ${
-                      day === today ? "bg-today font-semibold text-white" : inMonth ? "font-medium" : ""
+                      day === today ? "bg-today font-semibold text-background" : inMonth ? "font-medium" : ""
                     }`}
                   >
                     {Number(day.slice(8))}

@@ -13,8 +13,8 @@ type View = "grilla" | "mes";
 const chip = (active: boolean) =>
   `inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 ease-out ${
     active
-      ? "border-primary bg-primary text-white"
-      : "border-border bg-white/70 text-muted hover:border-border-strong hover:text-foreground"
+      ? "border-primary bg-primary text-primary-foreground"
+      : "border-border bg-surface-2 text-muted hover:border-border-strong hover:text-foreground"
   }`;
 
 export default async function CalendarPage({
@@ -49,11 +49,11 @@ export default async function CalendarPage({
   const seg = (active: boolean) =>
     `inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors duration-150 ease-out ${
       active
-        ? "bg-white font-medium text-foreground shadow-sm ring-1 ring-border/80"
+        ? "bg-surface-3 font-medium text-foreground shadow-sm ring-1 ring-border/80"
         : "text-muted hover:text-foreground"
     }`;
   const iconBtn =
-    "grid size-9 place-items-center rounded-lg border border-border bg-white/80 text-muted transition-colors duration-150 hover:border-border-strong hover:bg-white hover:text-foreground";
+    "grid size-9 place-items-center rounded-lg border border-border bg-surface-2 text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-3 hover:text-foreground";
 
   return (
     <div className="space-y-4">
@@ -72,7 +72,7 @@ export default async function CalendarPage({
         <h1 className="min-w-48 text-2xl font-semibold tracking-tight">{formatMonth(month)}</h1>
 
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <div className="flex gap-0.5 rounded-lg bg-black/[0.045] p-0.5" role="tablist" aria-label="Vista">
+          <div className="flex gap-0.5 rounded-lg bg-white/[0.06] p-0.5" role="tablist" aria-label="Vista">
             <Link
               href={href({ vista: "grilla" })}
               className={seg(view === "grilla")}

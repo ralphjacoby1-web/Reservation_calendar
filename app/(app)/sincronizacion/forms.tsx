@@ -29,7 +29,7 @@ export function SourceForm({
           defaultValue={url}
           placeholder={placeholder}
           aria-label={`Link iCal de ${SOURCE_LABELS[platform]}`}
-          className={`${inputClass} bg-white font-mono text-xs`}
+          className={`${inputClass} bg-input font-mono text-xs`}
         />
         <Button type="submit" variant="secondary" disabled={pending} className="shrink-0">
           {pending ? "Leyendo…" : "Guardar"}

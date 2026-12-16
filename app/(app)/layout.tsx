@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <button
             title="Salir"
             aria-label="Salir"
-            className="grid size-8 place-items-center rounded-lg text-subtle transition-colors duration-150 hover:bg-black/[0.05] hover:text-foreground"
+            className="grid size-8 place-items-center rounded-lg text-subtle transition-colors duration-150 hover:bg-white/[0.08] hover:text-foreground"
           >
             <LogoutIcon className="size-4" />
           </button>

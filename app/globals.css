@@ -1,32 +1,39 @@
 @import "tailwindcss";
 
 /*
- * Tema de la app (Fase 4): crema cálido + superficies translúcidas.
+ * Tema de la app (Fase 4): oscuro, superficies gris carbón y acentos blancos.
  * Para ajustar colores se cambian estas variables, sin tocar la lógica.
  */
 :root {
-  --background: #f4f0ea;
-  --surface: #ffffff;
-  --surface-2: #faf8f5;
-  --foreground: #1e1d1b;
-  --muted: #5c5852;
-  --subtle: #7a756e;
-  --border: #e6e0d6;
-  --border-strong: #dcd6cc;
-  --primary: #18181b;
-  --primary-hover: #27272a;
-  --primary-foreground: #ffffff;
-  --accent: #c86d3b;
-  --danger: #c4321f;
-  --success: #15803d;
-  --weekend: rgb(120 100 70 / 0.045);
-  --today: #c86d3b;
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --sidebar: #0d0d0d;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --surface-3: #232323;
+  --input: #0f0f0f;
+  --foreground: #fafafa;
+  --muted: #a3a3a3;
+  --subtle: #737373;
+  --border: #262626;
+  --border-strong: #3a3a3a;
+  --primary: #fafafa;
+  --primary-hover: #e5e5e5;
+  --primary-foreground: #0a0a0a;
+  --accent: #e5e5e5;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --weekend: rgb(255 255 255 / 0.025);
+  --today: #fafafa;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-sidebar: var(--sidebar);
+  --color-input: var(--input);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
@@ -42,8 +49,8 @@
   --color-today: var(--today);
   --font-sans: var(--font-app-sans);
 
-  --shadow-soft: 0 8px 30px rgb(40 30 20 / 0.05), 0 1px 2px rgb(40 30 20 / 0.04);
-  --shadow-pop: 0 24px 60px -12px rgb(30 20 10 / 0.25), 0 2px 6px rgb(30 20 10 / 0.06);
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-pop: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
 
   --animate-pop-in: pop-in 160ms ease-out;
   --animate-fade-in: fade-in 160ms ease-out;
@@ -77,9 +84,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Ambiente cálido de fondo que asoma detrás de las superficies translúcidas. */
+/* Luz muy suave arriba, para que el fondo no sea un negro plano. */
 body::before {
   content: "";
   position: fixed;
@@ -87,9 +95,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 85% -10%, rgb(232 190 150 / 0.35), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, rgb(214 196 170 / 0.4), transparent 60%),
-    radial-gradient(40rem 30rem at 40% 50%, rgb(255 255 255 / 0.5), transparent 70%),
+    radial-gradient(60rem 30rem at 70% -10%, rgb(255 255 255 / 0.04), transparent 70%),
     var(--background);
 }
 
