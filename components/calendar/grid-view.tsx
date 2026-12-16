@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { glass } from "@/components/ui";
+import { ScrollToToday } from "./scroll-to-today";
 import { daysOfMonth, formatDate, spanInMonth, weekdayMon0, WEEKDAYS_SHORT } from "@/lib/dates";
 import { bookingColor, CONFLICT_BACKGROUND, SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
 
@@ -16,14 +17,19 @@ export function GridView({
   bookings: Booking[];
 }) {
   const days = daysOfMonth(month);
-  const cols = `minmax(150px, 200px) repeat(${days.length}, minmax(32px, 1fr))`;
+  // En el celular la columna de propiedades es más angosta y cada día tiene ancho fijo.
+  const cols = `var(--name-col) repeat(${days.length}, minmax(var(--day-col), 1fr))`;
 
   return (
-    <div className={`overflow-x-auto rounded-2xl ${glass}`}>
-      <div className="grid min-w-[1100px]" style={{ gridTemplateColumns: cols }}>
+    <div
+      id="grid-scroll"
+      className={`overflow-x-auto overscroll-x-contain rounded-2xl [--day-col:42px] [--name-col:112px] sm:[--day-col:32px] sm:[--name-col:minmax(150px,200px)] ${glass}`}
+    >
+      {days.includes(today) && <ScrollToToday containerId="grid-scroll" />}
+      <div className="grid w-max min-w-full sm:w-auto sm:min-w-[1100px]" style={{ gridTemplateColumns: cols }}>
         {/* Encabezado */}
         <div
-          className="sticky left-0 z-20 flex items-end border-r border-b border-border bg-surface px-4 pb-2 text-[11px] font-semibold tracking-wider text-subtle uppercase"
+          className="sticky left-0 z-20 flex items-end border-r border-b border-border bg-surface px-3 pb-2 text-[11px] sm:px-4 font-semibold tracking-wider text-subtle uppercase"
           style={{ gridRow: 1, gridColumn: 1 }}
         >
           Propiedad
@@ -33,6 +39,7 @@ export function GridView({
           return (
             <div
               key={d}
+              data-today={d === today || undefined}
               style={{ gridRow: 1, gridColumn: i + 2 }}
               className={`flex flex-col items-center gap-0.5 border-b border-l border-border/70 py-2 text-center ${
                 d === today ? "bg-today/[0.07]" : wd >= 5 ? "bg-weekend" : ""
@@ -63,12 +70,14 @@ export function GridView({
             <div
               key={`${p.id}-name`}
               style={{ gridRow: row, gridColumn: 1 }}
-              className="sticky left-0 z-20 flex items-center gap-2.5 border-r border-b border-border bg-surface px-4 py-3"
+              className="sticky left-0 z-20 flex items-center gap-2 border-r border-b border-border bg-surface px-3 py-3 sm:gap-2.5 sm:px-4"
             >
               <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: p.color }} />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{p.name}</span>
-                {p.address && <span className="block truncate text-[11px] text-subtle">{p.address}</span>}
+                <span className="line-clamp-2 text-[13px] leading-tight font-semibold sm:block sm:truncate sm:text-sm">
+                  {p.name}
+                </span>
+                {p.address && <span className="hidden truncate text-[11px] text-subtle sm:block">{p.address}</span>}
               </span>
             </div>,
             ...days.map((d, i) => (

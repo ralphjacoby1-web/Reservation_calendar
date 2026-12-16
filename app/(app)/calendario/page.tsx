@@ -11,7 +11,7 @@ import { addDays, formatMonth, isMonth, monthEnd, monthOf, monthStart, shiftMont
 type View = "grilla" | "mes";
 
 const chip = (active: boolean) =>
-  `inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 ease-out ${
+  `inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs whitespace-nowrap sm:h-7 font-medium transition-colors duration-150 ease-out ${
     active
       ? "border-primary bg-primary text-primary-foreground"
       : "border-border bg-surface-2 text-muted hover:border-border-strong hover:text-foreground"
@@ -47,29 +47,31 @@ export default async function CalendarPage({
   };
 
   const seg = (active: boolean) =>
-    `inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors duration-150 ease-out ${
+    `inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-sm sm:h-8 sm:px-3 transition-colors duration-150 ease-out ${
       active
         ? "bg-surface-3 font-medium text-foreground shadow-sm ring-1 ring-border/80"
         : "text-muted hover:text-foreground"
     }`;
   const iconBtn =
-    "grid size-9 place-items-center rounded-lg border border-border bg-surface-2 text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-3 hover:text-foreground";
+    "grid size-10 place-items-center rounded-lg sm:size-9 border border-border bg-surface-2 text-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-3 hover:text-foreground";
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1.5">
+        <h1 className="order-first w-full text-[22px] font-semibold tracking-tight sm:order-none sm:w-auto sm:min-w-48 sm:text-2xl">
+          {formatMonth(month)}
+        </h1>
+        <div className="flex items-center gap-1.5 sm:order-first">
           <Link href={href({ mes: shiftMonth(month, -1) })} className={iconBtn} aria-label="Mes anterior">
             <ChevronLeftIcon />
           </Link>
-          <Link href={href({ mes: monthOf(today) })} className={buttonClass("secondary", "px-3")}>
+          <Link href={href({ mes: monthOf(today) })} className={buttonClass("secondary", "h-10 px-3 sm:h-9")}>
             Hoy
           </Link>
           <Link href={href({ mes: shiftMonth(month, 1) })} className={iconBtn} aria-label="Mes siguiente">
             <ChevronRightIcon />
           </Link>
         </div>
-        <h1 className="min-w-48 text-2xl font-semibold tracking-tight">{formatMonth(month)}</h1>
 
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <div className="flex gap-0.5 rounded-lg bg-white/[0.06] p-0.5" role="tablist" aria-label="Vista">
@@ -88,7 +90,8 @@ export default async function CalendarPage({
               Mes
             </Link>
           </div>
-          <Link href="/reservas/nueva" className={buttonClass("primary")}>
+          {/* En el celular este botón está en la barra de abajo. */}
+          <Link href="/reservas/nueva" className={buttonClass("primary", "max-sm:hidden")}>
             <NudgeIcon>
               <PlusIcon />
             </NudgeIcon>
@@ -99,8 +102,8 @@ export default async function CalendarPage({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {allProperties.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-medium text-subtle">Propiedad</span>
+          <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0">
+            <span className="mr-1 shrink-0 text-xs font-medium text-subtle">Propiedad</span>
             <Link href={href({ propiedad: null })} className={chip(!sp.propiedad)}>
               Todas
             </Link>
@@ -133,6 +136,7 @@ export default async function CalendarPage({
           <GridView month={month} today={today} properties={properties} bookings={bookings} />
           <p className="text-xs text-subtle">
             Tocá un día vacío para cargar una reserva, o una reserva para verla o editarla.
+            <span className="sm:hidden"> Deslizá la grilla hacia los costados para ver todo el mes.</span>
           </p>
         </>
       ) : (
