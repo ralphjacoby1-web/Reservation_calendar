@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/reservas/nueva", label: "Nueva reserva" },
   { href: "/propiedades", label: "Propiedades" },
   { href: "/sincronizacion", label: "Airbnb y Booking" },
+  { href: "/reportes", label: "Reportes" },
   { href: "/usuarios", label: "Usuarios" },
 ];
 
