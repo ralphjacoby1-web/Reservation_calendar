@@ -203,7 +203,7 @@ Qué se hace:
 - Cron cada hora (Supabase `pg_cron` + `pg_net`; alternativa GitHub Actions).
 - Botón **"Sincronizar ahora"** en la app.
 - Nombre corto: Airbnb manda "Reserved" + código y Booking manda "CLOSED - Not available"; se muestra "Airbnb" / "Booking" y, si viene, el código. Se puede editar el nombre a mano (ej. poner el nombre real del huésped) y la sincronización no lo pisa.
-- **Exportar**: `GET /api/ical/<export_token>.ics` por propiedad, con las reservas **manuales** confirmadas. Ese link se pega en Airbnb ("Importar calendario") y en Booking ("Sincronizar calendarios"). Se exportan solo las manuales para no generar ecos entre plataformas.
+- **Exportar** (cambiado al implementar): dos links por propiedad, `GET /api/ical/<export_token>/airbnb.ics` y `/booking.ics`. Cada uno lleva las reservas manuales **y las de la otra plataforma**, pero nunca las de la misma plataforma (eso sería un eco). Así no hace falta conectar Airbnb y Booking entre sí. Para frenar el eco de vuelta, la importación ignora los bloqueos de Airbnb que se pisan con otra reserva y los eventos con exactamente las mismas fechas que una reserva de otro origen.
 - Panel de **Conflictos** (ver sección 4).
 - Las reservas importadas no se pueden borrar (se borran solas si se cancelan en la plataforma), pero sí se les pueden agregar notas, teléfono, precio, etc.
 

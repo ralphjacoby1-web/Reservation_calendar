@@ -20,9 +20,19 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <PageTitle actions={isManual ? <DeleteBookingButton id={booking.id} month={month} label={booking.guest_name} /> : null}>
         Reserva de {booking.guest_name}
       </PageTitle>
+      {booking.status === "conflicto" && (
+        <div role="alert" className="mb-4 rounded-md border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
+          <b>⚠ Conflicto:</b> estas fechas se superponen con otra reserva de la misma propiedad. Pasa cuando
+          entra una reserva en {SOURCE_LABELS[booking.source]} antes de que la plataforma se entere de la otra.
+          Hay que resolverlo en {SOURCE_LABELS[booking.source]} (cancelar o mover una de las dos). Cuando se
+          resuelva, en la siguiente sincronización deja de figurar como conflicto.
+        </div>
+      )}
       {!isManual && (
         <p className="mb-4 rounded-md border border-border bg-surface p-3 text-sm text-muted">
-          Esta reserva viene de {SOURCE_LABELS[booking.source]}. Se actualiza sola con la sincronización.
+          Esta reserva viene de {SOURCE_LABELS[booking.source]}. Las fechas se actualizan solas con la
+          sincronización y, si se cancela allá, desaparece de acá. Podés completar el nombre real, teléfono,
+          precio y notas: la sincronización no los pisa.
         </p>
       )}
       <Card>

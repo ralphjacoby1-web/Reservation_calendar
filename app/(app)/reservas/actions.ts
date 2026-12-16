@@ -18,6 +18,33 @@ export async function saveBooking(_prev: FormState, formData: FormData): Promise
   if (!parsed.ok) return { errors: parsed.errors };
   const b = parsed.data;
 
+  if (id) {
+    const { data: existing, error: readError } = await supabase
+      .from("bookings")
+      .select("source, check_in")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError || !existing) return { errors: ["No se encontró la reserva."] };
+    if (existing.source !== "manual") {
+      // Importada: las fechas y la propiedad vienen de la plataforma; el resto se puede completar.
+      const { error } = await supabase
+        .from("bookings")
+        .update({
+          guest_name: b.guest_name,
+          guest_phone: b.guest_phone,
+          guests_count: b.guests_count,
+          currency: b.currency,
+          total_price: b.total_price,
+          deposit: b.deposit,
+          notes: b.notes,
+        })
+        .eq("id", id);
+      if (error) return { errors: [`No se pudo guardar: ${error.message}`] };
+      revalidatePath("/calendario");
+      redirect(`/calendario?mes=${monthOf(existing.check_in)}`);
+    }
+  }
+
   const overlap = await findOverlap(b.property_id, b.check_in, b.check_out, id);
   if (overlap) {
     const props = await getProperties({ includeInactive: true });

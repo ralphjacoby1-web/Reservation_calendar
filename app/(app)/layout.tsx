@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/calendario", label: "Calendario" },
   { href: "/reservas/nueva", label: "Nueva reserva" },
   { href: "/propiedades", label: "Propiedades" },
+  { href: "/sincronizacion", label: "Airbnb y Booking" },
   { href: "/usuarios", label: "Usuarios" },
 ];
 

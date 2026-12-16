@@ -13,6 +13,8 @@ let propB: string;
 // Lo mínimo de Supabase que la migración necesita.
 const SUPABASE_STUB = `
   create role authenticated;
+  create role anon;
+  create role service_role;
   create schema auth;
   create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb);
 `;
@@ -20,7 +22,7 @@ const SUPABASE_STUB = `
 beforeAll(async () => {
   db = await PGlite.create({ extensions: { btree_gist } });
   await db.exec(SUPABASE_STUB);
-  for (const f of ["0001_base.sql", "0002_fix_profile_trigger.sql"]) {
+  for (const f of ["0001_base.sql", "0002_fix_profile_trigger.sql", "0003_ical_sync.sql"]) {
     await db.exec(readFileSync(path.join(__dirname, "../supabase/migrations", f), "utf8"));
   }
   const res = await db.query<{ id: string }>(

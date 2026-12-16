@@ -78,3 +78,42 @@ export async function findOverlap(
   if (error) throw new Error(error.message);
   return data?.[0] ?? null;
 }
+
+/** Reservas en conflicto que todavía no terminaron. */
+export async function getConflicts(today: string): Promise<Booking[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(BOOKING_COLUMNS)
+    .eq("status", "conflicto")
+    .gt("check_out", today)
+    .order("check_in");
+  if (error) throw new Error(`No se pudieron leer los conflictos: ${error.message}`);
+  return (data ?? []).map(toBooking);
+}
+
+export type IcalSource = {
+  id: string;
+  property_id: string;
+  platform: "airbnb" | "booking" | "otro";
+  url: string;
+  last_synced_at: string | null;
+  last_error: string | null;
+};
+
+export async function getIcalSources(): Promise<IcalSource[]> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase
+    .from("ical_sources")
+    .select("id, property_id, platform, url, last_synced_at, last_error");
+  if (error) throw new Error(`No se pudieron leer los links iCal: ${error.message}`);
+  return data ?? [];
+}
+
+/** Token del link público de exportación de cada propiedad. */
+export async function getExportTokens(): Promise<Map<string, string>> {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.from("properties").select("id, export_token");
+  if (error) throw new Error(error.message);
+  return new Map((data ?? []).map((r) => [r.id, r.export_token]));
+}
