@@ -68,6 +68,8 @@ Cualquiera de las dos llama al mismo endpoint, así que se puede cambiar sin toc
 
 ## 4. Modelo de datos
 
+> **Ojo:** el SQL de esta sección es un resumen para leer. El script para correr en Supabase es [`supabase/migrations/0001_base.sql`](./supabase/migrations/0001_base.sql), que además trae los permisos (RLS).
+
 Fechas de reservas como `date` (día de llegada y día de salida; la salida **no** cuenta como noche ocupada, igual que Airbnb/Booking). Montos como `numeric(12,2)`.
 
 ```sql
