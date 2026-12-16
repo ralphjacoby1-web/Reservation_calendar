@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { countBookings, formatPercent, occupancy, reportProperties } from "@/lib/reports";
+import type { Booking, Property } from "@/lib/types";
+
+type B = Pick<Booking, "property_id" | "check_in" | "check_out" | "source" | "status">;
+const b = (property_id: string, check_in: string, check_out: string, source: B["source"] = "manual", status: B["status"] = "confirmada"): B => ({
+  property_id, check_in, check_out, source, status,
+});
+
+describe("reportes: cantidad de reservas", () => {
+  const bookings = [
+    b("A", "2027-01-10", "2027-01-14", "manual"),
+    b("A", "2027-01-20", "2027-02-03", "airbnb"),
+    b("B", "2027-01-05", "2027-01-07", "booking"),
+    b("B", "2027-02-01", "2027-02-05", "airbnb", "cancelada"),
+    b("B", "2026-12-28", "2027-01-03", "manual"), // llegó el año anterior
+  ];
+  const { rows, totals } = countBookings(bookings, 2027);
+
+  it("cuenta por mes de llegada, propiedad y plataforma", () => {
+    expect(rows[0].total).toBe(3);
+    expect(rows[0].byProperty).toEqual({ A: 2, B: 1 });
+    expect(rows[0].bySource).toEqual({ manual: 1, airbnb: 1, booking: 1, otro: 0 });
+    expect(rows[1].total).toBe(0);
+  });
+
+  it("no cuenta canceladas ni reservas que llegaron otro año", () => {
+    expect(totals.total).toBe(3);
+    expect(rows).toHaveLength(12);
+  });
+});
+
+describe("reportes: ocupación", () => {
+  it("reparte las noches entre meses y cruza de año", () => {
+    const occ = occupancy(
+      [b("A", "2027-01-30", "2027-02-02"), b("A", "2026-12-30", "2027-01-02"), b("A", "2027-12-31", "2028-01-05")],
+      ["A"],
+      2027,
+    );
+    const a = occ.get("A")!;
+    expect(a.get("2027-01")).toEqual({ nights: 3, available: 31 }); // 1, 30, 31
+    expect(a.get("2027-02")).toEqual({ nights: 1, available: 28 });
+    expect(a.get("2027-12")).toEqual({ nights: 1, available: 31 });
+    expect(a.get("2027")).toEqual({ nights: 5, available: 365 });
+  });
+
+  it("no cuenta dos veces noches en conflicto ni canceladas", () => {
+    const occ = occupancy(
+      [b("A", "2027-03-01", "2027-03-05"), b("A", "2027-03-03", "2027-03-06", "airbnb", "conflicto"), b("A", "2027-03-10", "2027-03-20", "manual", "cancelada")],
+      ["A", "B"],
+      2027,
+    );
+    expect(occ.get("A")!.get("2027-03")!.nights).toBe(5);
+    expect(occ.get("B")!.get("2027-03")!.nights).toBe(0);
+  });
+
+  it("formatea porcentajes", () => {
+    expect(formatPercent({ nights: 15, available: 30 })).toBe("50%");
+    expect(formatPercent({ nights: 0, available: 0 })).toBe("–");
+  });
+
+  it("muestra inactivas solo si tienen reservas", () => {
+    const p = (id: string, active: boolean) => ({ id, active }) as Property;
+    const props = reportProperties([p("A", true), p("B", false), p("C", false)], [b("B", "2027-01-01", "2027-01-02")]);
+    expect(props.map((x) => x.id)).toEqual(["A", "B"]);
+  });
+});

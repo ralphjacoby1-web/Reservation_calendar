@@ -1,6 +1,6 @@
 # Plan de implementación: Calendario de reservas
 
-Estado: **borrador para aprobar**. Todavía no hay código. Cuando Ralph apruebe este plan, se construye fase por fase y cada fase llega como un Pull Request separado para revisar.
+Estado: **aprobado**. Fases 1 y 2 hechas; Fase 3 (reportes) en curso. Cada fase llega como un Pull Request separado para revisar.
 
 ---
 
@@ -28,7 +28,7 @@ Principios:
 | R7 | Usuarios: mamá + personal de la inmobiliaria, todos con los mismos permisos | 1 |
 | R8 | Importar Airbnb y Booking por iCal (fechas + nombre corto alcanza), sincronizar cada ~1 hora | 2 |
 | R9 | Exportar las reservas manuales como iCal por propiedad, para que Airbnb y Booking bloqueen esas fechas | 2 |
-| R10 | Reportes: ocupación mensual, ingresos por plataforma | 3 |
+| R10 | Reportes: cantidad de reservas (por mes, propiedad y plataforma) y ocupación mensual | 3 |
 | R11 | Diseño de interfaz provisto por Ralph | 4 |
 | R12 | Recordatorios por WhatsApp para la mamá | 5 |
 
@@ -111,7 +111,7 @@ create table bookings (
   currency      text check (currency in ('ARS','USD')),
   total_price   numeric(12,2),
   deposit       numeric(12,2) default 0,      -- seña
-  -- saldo = total_price - suma(pagos); en Fase 1 = total_price - deposit
+  -- saldo = total_price - deposit
   notes         text,
   external_uid  text,                          -- UID del evento iCal (importadas)
   status        text not null default 'confirmada' check (status in ('confirmada','cancelada')),
@@ -127,7 +127,7 @@ create table bookings (
   ) where (status = 'confirmada')
 );
 
--- Pagos (Fase 3): seña y pagos parciales
+-- Pagos: existe en la base pero no se usa (la Fase 3 quedó sin pagos)
 create table payments (
   id          uuid primary key default gen_random_uuid(),
   booking_id  uuid not null references bookings(id) on delete cascade,
@@ -215,22 +215,22 @@ Criterios de aceptación:
 - [ ] Si un link falla, se ve el error y la fecha de la última sincronización buena.
 - [ ] Las superposiciones entre plataformas aparecen como conflicto.
 
-### Fase 3: Pagos y reportes
+### Fase 3: Reportes
+
+> **Cambio de alcance (pedido por Ralph, 16/12/2026):** no hacen falta pagos ni ingresos. El reporte solo muestra **cantidad de reservas** y **ocupación**. Los campos de precio y seña de la reserva quedan como están (se pueden seguir cargando), pero no se usan en reportes. La tabla `payments` ya existe en la base pero no se usa (no hace falta borrarla).
 
 Qué se hace:
-- En cada reserva: registrar pagos (seña, pagos parciales, saldo) con fecha, monto, moneda y medio. Saldo = precio − pagos.
-- Listado "Saldos pendientes" (próximas llegadas con saldo > 0).
-- **Reporte de ocupación mensual**: por propiedad, noches ocupadas / noches del mes, en %.
-- **Reporte de ingresos por plataforma**: por mes, agrupado por origen (Airbnb, Booking, directa, WhatsApp, inmobiliaria), **separado por moneda** (ARS y USD por separado; no se convierte para no inventar un tipo de cambio). Opcional: campo de tipo de cambio manual para ver un total estimado en una sola moneda.
-- Exportar reportes a CSV (para abrir en Excel).
-
-Nota: las reservas de Airbnb/Booking no traen precio por iCal. Para que entren en el reporte de ingresos hay que cargar el monto a mano en la reserva importada.
+- Pantalla **Reportes** (`/reportes`), con selector de año.
+- **Cantidad de reservas por mes**: columnas por propiedad y por plataforma (Manual, Airbnb, Booking; "Otro" solo si hay), más total del mes y total del año. Cada reserva cuenta en el mes en que llega el huésped.
+- **Ocupación por propiedad y mes**: noches ocupadas / noches del mes, en % (y el número de noches). Más el total del año.
+- No se cuentan las reservas canceladas. Las que están en conflicto sí cuentan como reserva, pero en ocupación una noche se cuenta una sola vez aunque haya dos reservas pisadas.
+- Las propiedades inactivas aparecen solo si tienen reservas ese año.
+- No requiere cambios en la base de datos.
 
 Criterios de aceptación:
-- [ ] Cargar seña y un segundo pago actualiza el saldo correctamente.
+- [ ] La cantidad de reservas de un mes coincide con las que se ven en el calendario (por fecha de llegada).
 - [ ] La ocupación de un mes coincide con un cálculo a mano (incluye reservas que empiezan en un mes y terminan en el siguiente, contando solo las noches de cada mes).
-- [ ] Ingresos por plataforma muestran ARS y USD por separado.
-- [ ] El CSV se abre bien en Excel con acentos.
+- [ ] Las reservas canceladas no aparecen.
 
 ### Fase 4: Diseño de Ralph
 
@@ -245,7 +245,7 @@ Criterios de aceptación:
 ### Fase 5: Recordatorios por WhatsApp
 
 Qué se hace (a confirmar opción con Ralph antes de empezar):
-- Mensajes a la mamá, por ejemplo: cada mañana *"Hoy entra Juan en Depto Centro (saldo USD 200). Mañana sale María de Casa Playa."*, y aviso cuando entra una reserva nueva desde Airbnb/Booking.
+- Mensajes a la mamá, por ejemplo: cada mañana *"Hoy entra Juan en Depto Centro. Mañana sale María de Casa Playa."*, y aviso cuando entra una reserva nueva desde Airbnb/Booking.
 - Disparado por el mismo cron (una vez por día a las 8:00 de Argentina para el resumen).
 
 Opciones:
@@ -289,7 +289,7 @@ app/
   calendario/          vista grilla y mensual
   reservas/[id]/       detalle / edición
   propiedades/
-  reportes/            (Fase 3)
+  reportes/            cantidad de reservas y ocupación (Fase 3)
   usuarios/
   api/
     cron/sync-ical/    (Fase 2)
