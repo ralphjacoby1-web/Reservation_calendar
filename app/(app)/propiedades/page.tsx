@@ -4,9 +4,11 @@ import { DeletePropertyButton } from "./delete-property-button";
 import { PropertyForm } from "./property-form";
 
 export default async function PropertiesPage() {
-  const properties = await getProperties({ includeInactive: true });
   const { supabase } = await requireUser();
-  const { data: rows } = await supabase.from("bookings").select("property_id");
+  const [properties, { data: rows }] = await Promise.all([
+    getProperties({ includeInactive: true }),
+    supabase.from("bookings").select("property_id"),
+  ]);
   const counts = new Map<string, number>();
   for (const r of rows ?? []) counts.set(r.property_id, (counts.get(r.property_id) ?? 0) + 1);
   const nextOrder = properties.length ? Math.max(...properties.map((p) => p.sort_order)) + 1 : 0;

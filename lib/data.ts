@@ -4,12 +4,21 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Booking, Property } from "@/lib/types";
 
-/** Usuario logueado o redirige al login. Usar en páginas y acciones. */
+/**
+ * Usuario logueado o redirige al login. Usar en páginas y acciones.
+ *
+ * Usa getClaims() en vez de getUser(): verifica la firma del token de sesión
+ * localmente (con las claves públicas del proyecto, que quedan en caché) en vez
+ * de preguntarle al servidor de Supabase en cada pantalla. Es igual de seguro
+ * y se ahorra un viaje de red por pedido.
+ */
 export const requireUser = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/login");
-  return { user: data.user, supabase };
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect("/login");
+  const user = { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+  return { user, supabase };
 });
 
 const BOOKING_COLUMNS =
