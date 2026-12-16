@@ -20,7 +20,7 @@ Calendario de reservas que unifica Airbnb, Booking y reservas manuales en una so
 ### 1. Supabase
 
 1. Crear cuenta en [supabase.com](https://supabase.com) y un proyecto nuevo (región São Paulo).
-2. **SQL Editor → New query**: pegar todo el contenido de [`supabase/migrations/0001_base.sql`](./supabase/migrations/0001_base.sql) y tocar **Run**.
+2. **SQL Editor → New query**: correr, en orden, cada archivo de [`supabase/migrations/`](./supabase/migrations/) (`0001_base.sql`, después `0002_fix_profile_trigger.sql`), pegando el contenido completo y tocando **Run**.
 3. **Authentication → Sign In / Providers**: desactivar *Allow new users to sign up* (los usuarios se crean desde la app).
 4. **Authentication → Users → Add user → Create new user**: crear tu primer usuario con email y contraseña, tildando *Auto Confirm User*. Los demás se pueden crear después desde la pantalla *Usuarios* de la app.
 5. **Project Settings → API Keys**: copiar la URL del proyecto, la *Publishable key* y la *Secret key*.

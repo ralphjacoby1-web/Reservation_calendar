@@ -20,7 +20,9 @@ const SUPABASE_STUB = `
 beforeAll(async () => {
   db = await PGlite.create({ extensions: { btree_gist } });
   await db.exec(SUPABASE_STUB);
-  await db.exec(readFileSync(path.join(__dirname, "../supabase/migrations/0001_base.sql"), "utf8"));
+  for (const f of ["0001_base.sql", "0002_fix_profile_trigger.sql"]) {
+    await db.exec(readFileSync(path.join(__dirname, "../supabase/migrations", f), "utf8"));
+  }
   const res = await db.query<{ id: string }>(
     `insert into properties (name) values ('Depto Centro'), ('Casa Playa') returning id`,
   );
