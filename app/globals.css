@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+ * Tema de la app. Para aplicar el diseño de la Fase 4 se cambian estas
+ * variables (y los componentes de components/ui), sin tocar la lógica.
+ */
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --danger: #dc2626;
+  --weekend: #f1f5f9;
+  --today: #fef3c7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --color-weekend: var(--weekend);
+  --color-today: var(--today);
+  --font-sans: var(--font-app-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
