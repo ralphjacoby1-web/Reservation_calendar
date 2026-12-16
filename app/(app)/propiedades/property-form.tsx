@@ -15,25 +15,31 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
     <form action={action} className="grid grid-cols-1 items-end gap-3 md:grid-cols-[2fr_2fr_auto_80px_auto_auto]">
       {property && <input type="hidden" name="id" value={property.id} />}
       <label className="block">
-        <span className="mb-1 block text-xs text-muted">Nombre</span>
-        <input name="name" defaultValue={property?.name} required placeholder="Ej. Depto Centro" className={inputClass} />
+        <span className="mb-1.5 block text-xs font-medium text-muted">Nombre</span>
+        <input
+          name="name"
+          defaultValue={property?.name}
+          required
+          placeholder="Ej. Depto Centro"
+          className={inputClass}
+        />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-muted">Dirección</span>
+        <span className="mb-1.5 block text-xs font-medium text-muted">Dirección</span>
         <input name="address" defaultValue={property?.address ?? ""} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-muted">Color</span>
+        <span className="mb-1.5 block text-xs font-medium text-muted">Color</span>
         <input
           type="color"
           name="color"
           list="property-colors"
           defaultValue={property?.color ?? COLORS[(nextOrder ?? 0) % COLORS.length]}
-          className="h-[38px] w-14 cursor-pointer rounded-md border border-border bg-surface"
+          className="h-9 w-14 cursor-pointer rounded-lg border border-[#ddd7ce] bg-white/90 p-1"
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-muted">Orden</span>
+        <span className="mb-1.5 block text-xs font-medium text-muted">Orden</span>
         <input
           type="number"
           name="sort_order"
@@ -41,8 +47,13 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           className={inputClass}
         />
       </label>
-      <label className="flex h-[38px] items-center gap-2 text-sm">
-        <input type="checkbox" name="active" defaultChecked={property?.active ?? true} />
+      <label className="flex h-9 cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="active"
+          defaultChecked={property?.active ?? true}
+          className="size-4 accent-zinc-900"
+        />
         Activa
       </label>
       <Button type="submit" variant={isNew ? "primary" : "secondary"} disabled={pending}>

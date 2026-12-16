@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, ErrorList, Field, Notice, inputClass } from "@/components/ui";
+import { Button, ErrorList, Field, Notice, NudgeIcon, inputClass } from "@/components/ui";
+import { PlusIcon } from "@/components/ui/icons";
 import { changePassword, createUser, deleteUser, type FormState } from "./actions";
 
 export function NewUserForm() {
@@ -22,6 +23,11 @@ export function NewUserForm() {
       <ErrorList errors={state?.errors} />
       {state?.message && <Notice>{state.message}</Notice>}
       <Button type="submit" disabled={pending}>
+        {!pending && (
+          <NudgeIcon>
+            <PlusIcon />
+          </NudgeIcon>
+        )}
         {pending ? "Creando…" : "Crear usuario"}
       </Button>
     </form>
@@ -34,10 +40,24 @@ export function ChangePasswordForm() {
     <form action={action} className="space-y-3">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Field label="Nueva contraseña">
-          <input name="password" type="password" minLength={8} required autoComplete="new-password" className={inputClass} />
+          <input
+            name="password"
+            type="password"
+            minLength={8}
+            required
+            autoComplete="new-password"
+            className={inputClass}
+          />
         </Field>
         <Field label="Repetir">
-          <input name="confirm" type="password" minLength={8} required autoComplete="new-password" className={inputClass} />
+          <input
+            name="confirm"
+            type="password"
+            minLength={8}
+            required
+            autoComplete="new-password"
+            className={inputClass}
+          />
         </Field>
       </div>
       <ErrorList errors={state?.errors} />
@@ -58,7 +78,9 @@ export function DeleteUserButton({ id, label }: { id: string; label: string }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button className="text-sm text-danger hover:underline">Quitar acceso</button>
+      <button className="inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium text-danger transition-colors duration-150 hover:bg-danger/[0.07]">
+        Quitar acceso
+      </button>
     </form>
   );
 }

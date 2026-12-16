@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Button, ErrorList, inputClass, Notice } from "@/components/ui";
+import { CheckIcon, CopyIcon, SyncIcon } from "@/components/ui/icons";
 import { SOURCE_LABELS } from "@/lib/types";
 import { saveSource, syncNow, type SourceFormState, type SyncState } from "./actions";
 
@@ -28,7 +29,7 @@ export function SourceForm({
           defaultValue={url}
           placeholder={placeholder}
           aria-label={`Link iCal de ${SOURCE_LABELS[platform]}`}
-          className={`${inputClass} font-mono text-xs`}
+          className={`${inputClass} bg-white font-mono text-xs`}
         />
         <Button type="submit" variant="secondary" disabled={pending} className="shrink-0">
           {pending ? "Leyendo…" : "Guardar"}
@@ -55,6 +56,7 @@ export function CopyField({ value }: { value: string }) {
           setTimeout(() => setCopied(false), 2000);
         }}
       >
+        {copied ? <CheckIcon className="size-4 text-success" /> : <CopyIcon className="size-4" />}
         {copied ? "¡Copiado!" : "Copiar"}
       </Button>
     </div>
@@ -73,7 +75,9 @@ export function SyncNowButton() {
       state.results.length === 0 ? (
         <p className="text-sm text-muted">Todavía no hay links cargados.</p>
       ) : failed ? (
-        <ErrorList errors={[`${failed} de ${state.results.length} links fallaron. Mirá el detalle en cada propiedad.`]} />
+        <ErrorList
+          errors={[`${failed} de ${state.results.length} links fallaron. Mirá el detalle en cada propiedad.`]}
+        />
       ) : (
         <Notice>
           Sincronizado. {added} {added === 1 ? "reserva nueva" : "reservas nuevas"}, {removed}{" "}
@@ -84,6 +88,9 @@ export function SyncNowButton() {
   return (
     <form action={action} className="flex flex-wrap items-center gap-3">
       <Button type="submit" disabled={pending}>
+        <SyncIcon
+          className={`size-4 transition-transform duration-300 ease-out ${pending ? "animate-spin" : "group-hover:rotate-90"}`}
+        />
         {pending ? "Sincronizando…" : "Sincronizar ahora"}
       </Button>
       {summary}

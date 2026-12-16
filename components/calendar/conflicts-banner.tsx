@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Callout } from "@/components/ui";
+import { AlertIcon } from "@/components/ui/icons";
 import { formatDate } from "@/lib/dates";
 import { SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
 
@@ -7,21 +9,25 @@ export function ConflictsBanner({ conflicts, properties }: { conflicts: Booking[
   if (conflicts.length === 0) return null;
   const name = new Map(properties.map((p) => [p.id, p.name]));
   return (
-    <div role="alert" className="mb-4 rounded-lg border border-danger/40 bg-danger/5 p-4 text-sm">
-      <p className="mb-2 font-semibold text-danger">
-        ⚠ {conflicts.length === 1 ? "Hay 1 reserva superpuesta" : `Hay ${conflicts.length} reservas superpuestas`} con otra
-        reserva de la misma propiedad. Revisalas en la plataforma.
-      </p>
-      <ul className="space-y-1">
-        {conflicts.map((b) => (
-          <li key={b.id}>
-            <Link href={`/reservas/${b.id}`} className="text-danger underline">
-              {name.get(b.property_id) ?? "Propiedad"}: {b.guest_name} ({SOURCE_LABELS[b.source]}) del{" "}
-              {formatDate(b.check_in)} al {formatDate(b.check_out)}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div role="alert">
+      <Callout tone="danger" icon={<AlertIcon className="size-4" />}>
+        <p className="mb-1.5 font-semibold">
+          {conflicts.length === 1 ? "Hay 1 reserva superpuesta" : `Hay ${conflicts.length} reservas superpuestas`} con
+          otra reserva de la misma propiedad. Revisalas en la plataforma.
+        </p>
+        <ul className="space-y-0.5">
+          {conflicts.map((b) => (
+            <li key={b.id}>
+              <Link href={`/reservas/${b.id}`} className="underline underline-offset-2 hover:no-underline">
+                {name.get(b.property_id) ?? "Propiedad"}: {b.guest_name} ({SOURCE_LABELS[b.source]}) del{" "}
+                <span className="tabular-nums">
+                  {formatDate(b.check_in)} al {formatDate(b.check_out)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Callout>
     </div>
   );
 }
