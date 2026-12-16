@@ -79,14 +79,16 @@ export default async function CalendarPage({
         </Link>
       </div>
 
-      {allProperties.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface p-8 text-center">
-          <p className="mb-3">Todavía no hay propiedades cargadas.</p>
-          <Link href="/propiedades" className="text-primary underline">
-            Agregar la primera propiedad
-          </Link>
+      {allProperties.length === 0 && (
+        <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+          Todavía no hay propiedades cargadas, por eso el calendario está vacío.{" "}
+          <Link href="/propiedades" className="font-medium text-primary underline">
+            Agregá la primera propiedad
+          </Link>{" "}
+          y después tocá un día para cargar una reserva.
         </div>
-      ) : view === "grilla" ? (
+      )}
+      {view === "grilla" && allProperties.length > 0 ? (
         <>
           <GridView month={month} today={today} properties={properties} bookings={bookings} />
           <p className="mt-2 text-xs text-muted">Tocá un día vacío para cargar una reserva, o una reserva para verla o editarla.</p>
