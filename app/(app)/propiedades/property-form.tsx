@@ -1,0 +1,63 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button, ErrorList, inputClass } from "@/components/ui";
+import type { Property } from "@/lib/types";
+import { saveProperty, type FormState } from "./actions";
+
+const COLORS = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#db2777", "#0891b2", "#ca8a04", "#475569"];
+
+export function PropertyForm({ property, nextOrder }: { property?: Property; nextOrder?: number }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveProperty, null);
+  const isNew = !property;
+
+  return (
+    <form action={action} className="grid grid-cols-1 items-end gap-3 md:grid-cols-[2fr_2fr_auto_80px_auto_auto]">
+      {property && <input type="hidden" name="id" value={property.id} />}
+      <label className="block">
+        <span className="mb-1 block text-xs text-muted">Nombre</span>
+        <input name="name" defaultValue={property?.name} required placeholder="Ej. Depto Centro" className={inputClass} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs text-muted">Dirección</span>
+        <input name="address" defaultValue={property?.address ?? ""} className={inputClass} />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs text-muted">Color</span>
+        <input
+          type="color"
+          name="color"
+          list="property-colors"
+          defaultValue={property?.color ?? COLORS[(nextOrder ?? 0) % COLORS.length]}
+          className="h-[38px] w-14 cursor-pointer rounded-md border border-border bg-surface"
+        />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs text-muted">Orden</span>
+        <input
+          type="number"
+          name="sort_order"
+          defaultValue={property?.sort_order ?? nextOrder ?? 0}
+          className={inputClass}
+        />
+      </label>
+      <label className="flex h-[38px] items-center gap-2 text-sm">
+        <input type="checkbox" name="active" defaultChecked={property?.active ?? true} />
+        Activa
+      </label>
+      <Button type="submit" variant={isNew ? "primary" : "secondary"} disabled={pending}>
+        {pending ? "Guardando…" : isNew ? "Agregar" : "Guardar"}
+      </Button>
+      <datalist id="property-colors">
+        {COLORS.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      {state?.errors?.length ? (
+        <div className="md:col-span-6">
+          <ErrorList errors={state.errors} />
+        </div>
+      ) : null}
+    </form>
+  );
+}

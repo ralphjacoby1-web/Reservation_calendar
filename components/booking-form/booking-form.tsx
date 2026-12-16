@@ -1,0 +1,149 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import { saveBooking, type FormState } from "@/app/(app)/reservas/actions";
+import { Button, ErrorList, Field, inputClass } from "@/components/ui";
+import { isIsoDate, nights } from "@/lib/dates";
+import { balance, formatMoney, parseMoney, type Currency } from "@/lib/money";
+import type { Booking, Property } from "@/lib/types";
+
+type Defaults = Partial<Booking>;
+
+export function BookingForm({
+  properties,
+  defaults,
+  cancelHref,
+}: {
+  properties: Property[];
+  defaults: Defaults;
+  cancelHref: string;
+}) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveBooking, null);
+  const [checkIn, setCheckIn] = useState(defaults.check_in ?? "");
+  const [checkOut, setCheckOut] = useState(defaults.check_out ?? "");
+  const [price, setPrice] = useState(defaults.total_price != null ? String(defaults.total_price) : "");
+  const [deposit, setDeposit] = useState(defaults.deposit ? String(defaults.deposit) : "");
+  const [currency, setCurrency] = useState<Currency>(defaults.currency ?? "ARS");
+
+  const n = isIsoDate(checkIn) && isIsoDate(checkOut) && checkOut > checkIn ? nights(checkIn, checkOut) : null;
+  const p = parseMoney(price);
+  const d = parseMoney(deposit);
+  const saldo = p != null && !Number.isNaN(p) && !Number.isNaN(d ?? 0) ? balance(p, d) : null;
+
+  return (
+    <form action={action} className="space-y-6">
+      {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
+
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Field label="Propiedad">
+          <select name="property_id" defaultValue={defaults.property_id ?? ""} required className={inputClass}>
+            <option value="" disabled>
+              Elegir…
+            </option>
+            {properties.map((prop) => (
+              <option key={prop.id} value={prop.id}>
+                {prop.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Llegada">
+          <input
+            type="date"
+            name="check_in"
+            value={checkIn}
+            onChange={(e) => setCheckIn(e.target.value)}
+            required
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Salida" hint={n ? `${n} ${n === 1 ? "noche" : "noches"}` : "El día de salida queda libre para otra reserva"}>
+          <input
+            type="date"
+            name="check_out"
+            value={checkOut}
+            min={checkIn || undefined}
+            onChange={(e) => setCheckOut(e.target.value)}
+            required
+            className={inputClass}
+          />
+        </Field>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Field label="Huésped">
+          <input name="guest_name" defaultValue={defaults.guest_name ?? ""} required className={inputClass} />
+        </Field>
+        <Field label="Teléfono">
+          <input name="guest_phone" type="tel" defaultValue={defaults.guest_phone ?? ""} className={inputClass} />
+        </Field>
+        <Field label="Cantidad de personas">
+          <input
+            name="guests_count"
+            type="number"
+            min={1}
+            defaultValue={defaults.guests_count ?? ""}
+            className={inputClass}
+          />
+        </Field>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <Field label="Origen">
+          <select name="origin" defaultValue={defaults.origin ?? "directa"} className={inputClass}>
+            <option value="directa">Directa</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="inmobiliaria">Inmobiliaria</option>
+          </select>
+        </Field>
+        <Field label="Moneda">
+          <select
+            name="currency"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as Currency)}
+            className={inputClass}
+          >
+            <option value="ARS">Pesos (ARS)</option>
+            <option value="USD">Dólares (USD)</option>
+          </select>
+        </Field>
+        <Field label="Precio total">
+          <input
+            name="total_price"
+            inputMode="decimal"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="Ej. 150.000"
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Seña" hint={saldo != null ? `Saldo: ${formatMoney(saldo, currency)}` : undefined}>
+          <input
+            name="deposit"
+            inputMode="decimal"
+            value={deposit}
+            onChange={(e) => setDeposit(e.target.value)}
+            placeholder="0"
+            className={inputClass}
+          />
+        </Field>
+      </section>
+
+      <Field label="Notas">
+        <textarea name="notes" rows={3} defaultValue={defaults.notes ?? ""} className={inputClass} />
+      </Field>
+
+      <ErrorList errors={state?.errors} />
+
+      <div className="flex gap-3">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Guardando…" : defaults.id ? "Guardar cambios" : "Crear reserva"}
+        </Button>
+        <Link href={cancelHref} className="rounded-md border border-border px-4 py-2 text-sm hover:bg-background">
+          Cancelar
+        </Link>
+      </div>
+    </form>
+  );
+}

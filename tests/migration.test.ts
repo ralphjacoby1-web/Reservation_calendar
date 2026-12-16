@@ -1,0 +1,65 @@
+// Corre la migración real sobre un Postgres en memoria (PGlite) y prueba
+// que la base bloquee superposiciones.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { btree_gist } from "@electric-sql/pglite/contrib/btree_gist";
+import { beforeAll, describe, expect, it } from "vitest";
+
+let db: PGlite;
+let propA: string;
+let propB: string;
+
+// Lo mínimo de Supabase que la migración necesita.
+const SUPABASE_STUB = `
+  create role authenticated;
+  create schema auth;
+  create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb);
+`;
+
+beforeAll(async () => {
+  db = await PGlite.create({ extensions: { btree_gist } });
+  await db.exec(SUPABASE_STUB);
+  await db.exec(readFileSync(path.join(__dirname, "../supabase/migrations/0001_base.sql"), "utf8"));
+  const res = await db.query<{ id: string }>(
+    `insert into properties (name) values ('Depto Centro'), ('Casa Playa') returning id`,
+  );
+  [propA, propB] = res.rows.map((r) => r.id);
+});
+
+async function book(property: string, checkIn: string, checkOut: string, status = "confirmada") {
+  return db.query(
+    `insert into bookings (property_id, check_in, check_out, guest_name, status) values ($1, $2, $3, 'x', $4)`,
+    [property, checkIn, checkOut, status],
+  );
+}
+
+describe("migración", () => {
+  it("bloquea reservas superpuestas en la misma propiedad", async () => {
+    await book(propA, "2027-01-10", "2027-01-14");
+    await expect(book(propA, "2027-01-12", "2027-01-16")).rejects.toMatchObject({ code: "23P01" });
+  });
+
+  it("permite entrar el día que sale otro", async () => {
+    await expect(book(propA, "2027-01-14", "2027-01-16")).resolves.toBeTruthy();
+  });
+
+  it("permite las mismas fechas en otra propiedad", async () => {
+    await expect(book(propB, "2027-01-10", "2027-01-14")).resolves.toBeTruthy();
+  });
+
+  it("no cuenta canceladas ni conflictos", async () => {
+    await expect(book(propA, "2027-01-11", "2027-01-12", "cancelada")).resolves.toBeTruthy();
+    await expect(book(propA, "2027-01-11", "2027-01-12", "conflicto")).resolves.toBeTruthy();
+  });
+
+  it("rechaza salida antes de llegada", async () => {
+    await expect(book(propB, "2027-02-10", "2027-02-10")).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("crea el perfil al crear un usuario", async () => {
+    await db.query(`insert into auth.users (email, raw_user_meta_data) values ('a@b.com', '{"full_name":"Ana"}')`);
+    const r = await db.query<{ full_name: string }>(`select full_name from profiles where email = 'a@b.com'`);
+    expect(r.rows[0].full_name).toBe("Ana");
+  });
+});

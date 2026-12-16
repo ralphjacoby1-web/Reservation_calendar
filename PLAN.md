@@ -54,7 +54,7 @@ Principios:
 - **Next.js + TypeScript**: frontend y API en un mismo proyecto.
 - **Supabase**: base de datos Postgres + login de usuarios. Gratis hasta 500 MB, sobra.
 - **Vercel Hobby**: hosting gratis, se despliega solo cada vez que se mergea a `main`.
-- **Calendario**: una grilla propia "propiedades × días" (lo más claro para alquileres) y una vista mensual con [FullCalendar](https://fullcalendar.io/) en su versión gratuita, con un color por propiedad.
+- **Calendario**: componentes propios, sin librerías de calendario: una grilla "propiedades × días" (lo más claro para alquileres) y una vista mensual con un color por propiedad. Así el diseño de la Fase 4 se aplica sin pelear con estilos ajenos.
 - **Validación**: `zod` para formularios. **Fechas**: `date-fns` con locale `es`.
 
 ### Por qué el cron va en Supabase y no en Vercel
@@ -158,7 +158,7 @@ create table sync_runs (
 
 **Seguridad (Row Level Security)**: todas las tablas con RLS activado y una única política "cualquier usuario logueado puede leer y escribir". Como todos tienen los mismos permisos, no hace falta manejar roles. El registro de cuentas nuevas queda **desactivado**: los usuarios se invitan desde el panel de Supabase (o desde una pantalla "Usuarios" en la app).
 
-**Superposición entre plataformas**: la restricción `exclude` también aplica a reservas importadas. Si llega desde Airbnb una reserva que choca con una manual (porque la plataforma todavía no había leído nuestro iCal), **no se descarta**: se guarda marcada como conflicto y se muestra en rojo con un aviso, porque es un problema real que la mamá tiene que resolver. Técnicamente: la importación intenta insertar; si choca, la guarda con `status = 'conflicto'` (estado excluido de la restricción) y la lista en un panel de "Conflictos". *(Se agrega `'conflicto'` al check de `status` en la Fase 2.)*
+**Superposición entre plataformas**: la restricción `exclude` también aplica a reservas importadas. Si llega desde Airbnb una reserva que choca con una manual (porque la plataforma todavía no había leído nuestro iCal), **no se descarta**: se guarda marcada como conflicto y se muestra en rojo con un aviso, porque es un problema real que la mamá tiene que resolver. Técnicamente: la importación intenta insertar; si choca, la guarda con `status = 'conflicto'` (estado excluido de la restricción) y la lista en un panel de "Conflictos". *(El estado `'conflicto'` ya existe desde la Fase 1.)*
 
 ## 5. Fases
 
@@ -267,13 +267,12 @@ Todo gratis. Se hace una sola vez, antes o durante la Fase 1 (yo te guío paso a
 
 1. **Supabase** (supabase.com): crear cuenta y un proyecto (región São Paulo, la más cercana). Pasarme o cargar en Vercel:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (secreta, solo para el servidor)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la "Publishable key", o la "anon key" en proyectos viejos)
+   - `SUPABASE_SECRET_KEY` (la "Secret key" o "service_role key"; secreta, solo para el servidor)
    - En *Authentication → Providers*: desactivar "Allow new users to sign up".
    - Correr las migraciones SQL (te dejo el comando o lo pegás en el SQL Editor).
 2. **Vercel** (vercel.com): crear cuenta con GitHub, importar el repo `Reservation_calendar`, cargar las variables de entorno de arriba más:
    - `CRON_SECRET` (una contraseña larga cualquiera; la misma va en el cron de Supabase).
-   - `APP_TIMEZONE=America/Argentina/Buenos_Aires`
 3. **Fase 2**: copiar los links iCal de exportación de Airbnb y Booking de cada propiedad, y pegar en cada plataforma el link de exportación que genera la app.
 4. **Fase 5**: según la opción, registrar el número de la mamá en CallMeBot (`CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY`) o crear la app en Meta (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`).
 5. Invitar a los usuarios (mamá e inmobiliaria) por email.
