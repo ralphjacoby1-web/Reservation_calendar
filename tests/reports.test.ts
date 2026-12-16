@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { countBookings, formatPercent, occupancy, reportProperties } from "@/lib/reports";
+import { countBookings, formatPercent, kpis, occupancy, reportProperties } from "@/lib/reports";
 import type { Booking, Property } from "@/lib/types";
 
 type B = Pick<Booking, "property_id" | "check_in" | "check_out" | "source" | "status">;
-const b = (property_id: string, check_in: string, check_out: string, source: B["source"] = "manual", status: B["status"] = "confirmada"): B => ({
-  property_id, check_in, check_out, source, status,
+const b = (
+  property_id: string,
+  check_in: string,
+  check_out: string,
+  source: B["source"] = "manual",
+  status: B["status"] = "confirmada",
+): B => ({
+  property_id,
+  check_in,
+  check_out,
+  source,
+  status,
 });
 
 describe("reportes: cantidad de reservas", () => {
@@ -46,7 +56,11 @@ describe("reportes: ocupación", () => {
 
   it("no cuenta dos veces noches en conflicto ni canceladas", () => {
     const occ = occupancy(
-      [b("A", "2027-03-01", "2027-03-05"), b("A", "2027-03-03", "2027-03-06", "airbnb", "conflicto"), b("A", "2027-03-10", "2027-03-20", "manual", "cancelada")],
+      [
+        b("A", "2027-03-01", "2027-03-05"),
+        b("A", "2027-03-03", "2027-03-06", "airbnb", "conflicto"),
+        b("A", "2027-03-10", "2027-03-20", "manual", "cancelada"),
+      ],
       ["A", "B"],
       2027,
     );
@@ -63,5 +77,35 @@ describe("reportes: ocupación", () => {
     const p = (id: string, active: boolean) => ({ id, active }) as Property;
     const props = reportProperties([p("A", true), p("B", false), p("C", false)], [b("B", "2027-01-01", "2027-01-02")]);
     expect(props.map((x) => x.id)).toEqual(["A", "B"]);
+  });
+});
+
+describe("kpis", () => {
+  const b = (
+    property_id: string,
+    check_in: string,
+    check_out: string,
+    status: "confirmada" | "cancelada" = "confirmada",
+  ) => ({
+    property_id,
+    check_in,
+    check_out,
+    source: "manual" as const,
+    status,
+  });
+
+  it("compara el mes con el anterior y cuenta llegadas de 7 días", () => {
+    const list = [
+      b("a", "2027-02-27", "2027-03-02"), // feb: 2 noches; mar: 1 noche
+      b("a", "2027-03-10", "2027-03-20"), // mar: 10 noches
+      b("b", "2027-03-15", "2027-03-16", "cancelada"),
+      b("a", "2027-03-18", "2027-03-19"),
+    ];
+    const k = kpis(list, ["a", "b"], "2027-03", "2027-03-12");
+    expect(k.bookings).toEqual({ current: 2, previous: 1 });
+    // a: 11/31 en marzo (1 noche de la que viene de febrero + 10; la del 18 se pisa). b: 0.
+    expect(k.occupancy.current).toBeCloseTo(11 / 31 / 2);
+    expect(k.occupancy.previous).toBeCloseTo(2 / 28 / 2);
+    expect(k.arrivals).toEqual({ next7: 1, last7: 1 });
   });
 });

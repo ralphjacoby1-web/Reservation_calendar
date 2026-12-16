@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/booking-form/booking-form";
 import { DeleteBookingButton } from "@/components/booking-form/delete-button";
-import { Card, PageTitle } from "@/components/ui";
+import { Badge, Callout, Card, PageTitle } from "@/components/ui";
+import { AlertIcon, InfoIcon } from "@/components/ui/icons";
 import { getBooking, getProperties } from "@/lib/data";
-import { monthOf } from "@/lib/dates";
-import { SOURCE_LABELS } from "@/lib/types";
+import { formatDate, monthOf } from "@/lib/dates";
+import { SOURCE_COLORS, SOURCE_LABELS, type BookingSource } from "@/lib/types";
 
 export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,24 +17,43 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const isManual = booking.source === "manual";
 
   return (
-    <div className="max-w-4xl">
-      <PageTitle actions={isManual ? <DeleteBookingButton id={booking.id} month={month} label={booking.guest_name} /> : null}>
+    <div className="max-w-5xl">
+      <PageTitle
+        description={
+          <span className="inline-flex items-center gap-2">
+            <Badge
+              className="text-white"
+              style={{
+                background: isManual ? "#57534e" : SOURCE_COLORS[booking.source as Exclude<BookingSource, "manual">],
+              }}
+            >
+              {SOURCE_LABELS[booking.source]}
+            </Badge>
+            <span className="tabular-nums">
+              {formatDate(booking.check_in)} → {formatDate(booking.check_out)}
+            </span>
+          </span>
+        }
+        actions={isManual ? <DeleteBookingButton id={booking.id} month={month} label={booking.guest_name} /> : null}
+      >
         Reserva de {booking.guest_name}
       </PageTitle>
       {booking.status === "conflicto" && (
-        <div role="alert" className="mb-4 rounded-md border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
-          <b>⚠ Conflicto:</b> estas fechas se superponen con otra reserva de la misma propiedad. Pasa cuando
-          entra una reserva en {SOURCE_LABELS[booking.source]} antes de que la plataforma se entere de la otra.
-          Hay que resolverlo en {SOURCE_LABELS[booking.source]} (cancelar o mover una de las dos). Cuando se
-          resuelva, en la siguiente sincronización deja de figurar como conflicto.
+        <div role="alert" className="mb-4">
+          <Callout tone="danger" icon={<AlertIcon className="size-4" />}>
+            <b>Conflicto:</b> estas fechas se superponen con otra reserva de la misma propiedad. Pasa cuando entra una
+            reserva en {SOURCE_LABELS[booking.source]} antes de que la plataforma se entere de la otra. Hay que
+            resolverlo en {SOURCE_LABELS[booking.source]} (cancelar o mover una de las dos). Cuando se resuelva, en la
+            siguiente sincronización deja de figurar como conflicto.
+          </Callout>
         </div>
       )}
       {!isManual && (
-        <p className="mb-4 rounded-md border border-border bg-surface p-3 text-sm text-muted">
-          Esta reserva viene de {SOURCE_LABELS[booking.source]}. Las fechas se actualizan solas con la
-          sincronización y, si se cancela allá, desaparece de acá. Podés completar el nombre real, teléfono,
-          precio y notas: la sincronización no los pisa.
-        </p>
+        <Callout className="mb-4" icon={<InfoIcon className="size-4" />}>
+          Esta reserva viene de {SOURCE_LABELS[booking.source]}. Las fechas se actualizan solas con la sincronización y,
+          si se cancela allá, desaparece de acá. Podés completar el nombre real, teléfono, precio y notas: la
+          sincronización no los pisa.
+        </Callout>
       )}
       <Card>
         <BookingForm properties={properties} defaults={booking} cancelHref={`/calendario?mes=${month}`} />

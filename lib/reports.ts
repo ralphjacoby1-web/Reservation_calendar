@@ -107,3 +107,43 @@ export function reportProperties(properties: Property[], bookings: ReportBooking
   const withBookings = new Set(bookings.filter((b) => b.status !== "cancelada").map((b) => b.property_id));
   return properties.filter((p) => p.active || withBookings.has(p.id));
 }
+
+export type Kpis = {
+  month: string;
+  bookings: { current: number; previous: number };
+  /** Ocupación promedio de las propiedades (0–1). */
+  occupancy: { current: number; previous: number };
+  arrivals: { next7: number; last7: number };
+};
+
+/**
+ * Números de las tarjetas de arriba de Reportes: un mes contra el anterior y
+ * llegadas de los próximos 7 días contra los 7 anteriores. Las canceladas no cuentan.
+ */
+export function kpis(bookings: ReportBooking[], propertyIds: string[], month: string, today: string): Kpis {
+  const live = bookings.filter((b) => b.status !== "cancelada" && propertyIds.includes(b.property_id));
+  const prev = shiftMonth(month, -1);
+  const count = (m: string) => live.filter((b) => monthOf(b.check_in) === m).length;
+  const occ = (m: string) => {
+    if (propertyIds.length === 0) return 0;
+    const days = daysOfMonth(m);
+    let sum = 0;
+    for (const id of propertyIds) {
+      const nights = new Set<string>();
+      for (const b of live) {
+        if (b.property_id !== id) continue;
+        for (const d of days) if (b.check_in <= d && d < b.check_out) nights.add(d);
+      }
+      sum += nights.size / days.length;
+    }
+    return sum / propertyIds.length;
+  };
+  const arrivalsBetween = (from: string, to: string) =>
+    live.filter((b) => b.check_in >= from && b.check_in < to).length;
+  return {
+    month,
+    bookings: { current: count(month), previous: count(prev) },
+    occupancy: { current: occ(month), previous: occ(prev) },
+    arrivals: { next7: arrivalsBetween(today, addDays(today, 7)), last7: arrivalsBetween(addDays(today, -7), today) },
+  };
+}
