@@ -68,7 +68,7 @@ export default async function UsersPage() {
       </Card>
 
       <Disclosure
-        className="bg-white/70 backdrop-blur-md"
+        className="bg-white/80"
         title={
           <span className="flex items-center gap-2">
             <KeyIcon className="size-4 text-subtle" />

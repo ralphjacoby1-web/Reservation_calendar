@@ -221,7 +221,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </Card>
 
       <Disclosure
-        className="bg-white/70 backdrop-blur-md"
+        className="bg-white/80"
         title={
           <span className="flex items-center gap-2">
             <InfoIcon className="size-4 text-subtle" />

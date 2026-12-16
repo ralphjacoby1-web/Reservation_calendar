@@ -46,7 +46,7 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
   return (
     <div className="flex min-h-screen">
       <aside
-        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border/80 bg-white/55 backdrop-blur-xl transition-[width] duration-200 ease-out ${
+        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-border/80 bg-white/60 transition-[width] duration-200 ease-out ${
           collapsed ? "w-[68px]" : "w-[240px]"
         }`}
       >

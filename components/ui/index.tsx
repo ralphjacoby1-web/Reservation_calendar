@@ -22,7 +22,7 @@ export function PageTitle({
 }
 
 /** Superficie principal: blanco translúcido con desenfoque sobre el fondo cálido. */
-export const glass = "border border-border/80 bg-white/80 shadow-soft backdrop-blur-md";
+export const glass = "border border-border/80 bg-white/[0.88] shadow-soft";
 
 export function Card({
   children,
@@ -148,7 +148,7 @@ export function Callout({
     accent: "border-accent/30 bg-accent/[0.07] text-foreground",
   }[tone];
   return (
-    <div className={`flex gap-3 rounded-xl border px-4 py-3 text-sm backdrop-blur-sm ${tones} ${className}`}>
+    <div className={`flex gap-3 rounded-xl border px-4 py-3 text-sm ${tones} ${className}`}>
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
       <div className="min-w-0 flex-1">{children}</div>
     </div>

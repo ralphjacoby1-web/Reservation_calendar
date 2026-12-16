@@ -23,7 +23,7 @@ export function GridView({
       <div className="grid min-w-[1100px]" style={{ gridTemplateColumns: cols }}>
         {/* Encabezado */}
         <div
-          className="sticky left-0 z-20 flex items-end border-r border-b border-border bg-[#fcfbf9]/95 px-4 pb-2 text-[11px] font-semibold tracking-wider text-subtle uppercase backdrop-blur-md"
+          className="sticky left-0 z-20 flex items-end border-r border-b border-border bg-[#fcfbf9] px-4 pb-2 text-[11px] font-semibold tracking-wider text-subtle uppercase"
           style={{ gridRow: 1, gridColumn: 1 }}
         >
           Propiedad
@@ -63,7 +63,7 @@ export function GridView({
             <div
               key={`${p.id}-name`}
               style={{ gridRow: row, gridColumn: 1 }}
-              className="sticky left-0 z-20 flex items-center gap-2.5 border-r border-b border-border bg-[#fcfbf9]/95 px-4 py-3 backdrop-blur-md"
+              className="sticky left-0 z-20 flex items-center gap-2.5 border-r border-b border-border bg-[#fcfbf9] px-4 py-3"
             >
               <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: p.color }} />
               <span className="min-w-0">
