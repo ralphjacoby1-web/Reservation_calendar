@@ -267,8 +267,8 @@ Todo gratis. Se hace una sola vez, antes o durante la Fase 1 (yo te guío paso a
 
 1. **Supabase** (supabase.com): crear cuenta y un proyecto (región São Paulo, la más cercana). Pasarme o cargar en Vercel:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la "Publishable key", o la "anon key" en proyectos viejos)
-   - `SUPABASE_SECRET_KEY` (la "Secret key" o "service_role key"; secreta, solo para el servidor)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (la "Publishable key", `sb_publishable_...`)
+   - `SUPABASE_SECRET_KEY` (la "Secret key", `sb_secret_...`; secreta, solo para el servidor)
    - En *Authentication → Providers*: desactivar "Allow new users to sign up".
    - Correr las migraciones SQL (te dejo el comando o lo pegás en el SQL Editor).
 2. **Vercel** (vercel.com): crear cuenta con GitHub, importar el repo `Reservation_calendar`, cargar las variables de entorno de arriba más:
