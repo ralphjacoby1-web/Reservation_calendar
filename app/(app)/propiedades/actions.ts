@@ -38,3 +38,14 @@ export async function saveProperty(_prev: FormState, formData: FormData): Promis
   revalidatePath("/calendario");
   return { errors: [], ok: true };
 }
+
+export async function deleteProperty(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  // Borra también sus reservas (on delete cascade en la base).
+  const { error } = await supabase.from("properties").delete().eq("id", id);
+  if (error) throw new Error(`No se pudo borrar la propiedad: ${error.message}`);
+  revalidatePath("/propiedades");
+  revalidatePath("/calendario");
+}
