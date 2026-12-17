@@ -7,7 +7,7 @@ import { ConflictsBanner } from "@/components/calendar/conflicts-banner";
 import { Legend } from "@/components/calendar/legend";
 import { buttonClass, Callout, NudgeIcon } from "@/components/ui";
 import { ChevronLeftIcon, ChevronRightIcon, HomeIcon, PlusIcon } from "@/components/ui/icons";
-import { getBookingsInRange, getConflicts, getProperties } from "@/lib/data";
+import { getBookingsInRange, getConflicts, getNotifications, getProperties } from "@/lib/data";
 import { addDays, formatMonth, isMonth, monthEnd, monthOf, monthStart, shiftMonth, todayAR } from "@/lib/dates";
 
 const chip = (active: boolean) =>
@@ -30,11 +30,13 @@ export default async function CalendarPage({
   const view: View = chosen === "mes" ? "mes" : "grilla";
 
   // Las tres consultas en paralelo. La vista mensual muestra hasta 6 días antes y después del mes.
-  const [allProperties, bookings, conflicts] = await Promise.all([
+  const [allProperties, bookings, conflicts, notifications] = await Promise.all([
     getProperties(),
     getBookingsInRange(addDays(monthStart(month), -7), addDays(monthEnd(month), 7)),
     getConflicts(today),
+    getNotifications(today),
   ]);
+  const pending = notifications.flatMap((n) => (n.kind === "reserva" ? [n.bookingId] : []));
   const properties = sp.propiedad ? allProperties.filter((p) => p.id === sp.propiedad) : allProperties;
 
   // La vista no va en los links: se cambia en el navegador y se recuerda con una cookie.
@@ -114,18 +116,18 @@ export default async function CalendarPage({
         {allProperties.length > 0 ? (
           <>
             <ViewPane show="grilla">
-              <GridView month={month} today={today} properties={properties} bookings={bookings} />
+              <GridView month={month} today={today} properties={properties} bookings={bookings} pending={pending} />
               <p className="mt-4 text-xs text-subtle">
                 Tocá un día vacío para cargar una reserva, o una reserva para verla o editarla.
                 <span className="sm:hidden"> Deslizá la grilla hacia los costados para ver todo el mes.</span>
               </p>
             </ViewPane>
             <ViewPane show="mes">
-              <MonthView month={month} today={today} properties={properties} bookings={bookings} />
+              <MonthView month={month} today={today} properties={properties} bookings={bookings} pending={pending} />
             </ViewPane>
           </>
         ) : (
-          <MonthView month={month} today={today} properties={properties} bookings={bookings} />
+          <MonthView month={month} today={today} properties={properties} bookings={bookings} pending={pending} />
         )}
       </div>
     </CalendarViews>

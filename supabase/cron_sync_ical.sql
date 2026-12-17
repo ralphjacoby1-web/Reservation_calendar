@@ -1,4 +1,4 @@
--- Sincronización automática cada hora (Fase 2).
+-- Sincronización automática cada 30 minutos (Fase 2).
 -- Antes de correrlo, reemplazar las DOS cosas marcadas con <<< >>> (borrando también los <<< >>>
 -- y dejando las comillas simples):
 --   1. La dirección de la app en Vercel, sin barra al final. Ej: 'https://reservas-abc.vercel.app'
@@ -11,7 +11,7 @@ create extension if not exists pg_net;
 
 select cron.schedule(
   'sync-ical',          -- nombre de la tarea
-  '7 * * * *',          -- a los 7 minutos de cada hora
+  '7,37 * * * *',       -- cada 30 minutos (a los 7 y a los 37 de cada hora)
   $job$
   select net.http_post(
     url := '<<<https://TU-APP.vercel.app>>>' || '/api/cron/sync-ical',
@@ -33,3 +33,7 @@ select cron.schedule(
 --   select status_code, content from net._http_response order by created desc limit 5;
 -- Para apagarla:
 --   select cron.unschedule('sync-ical');
+--
+-- Si la tarea ya estaba creada (cada hora) y solo querés pasarla a cada 30 minutos,
+-- alcanza con esto (no hace falta volver a poner la dirección ni el secreto):
+--   select cron.alter_job((select jobid from cron.job where jobname = 'sync-ical'), schedule := '7,37 * * * *');

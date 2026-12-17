@@ -1,13 +1,15 @@
 import { logout } from "@/app/login/actions";
 import { AppShell } from "@/components/shell/app-shell";
 import { LogoutIcon } from "@/components/ui/icons";
-import { requireUser } from "@/lib/data";
+import { getNotifications, requireUser } from "@/lib/data";
+import { todayAR } from "@/lib/dates";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user } = await requireUser();
+  const [{ user }, notifications] = await Promise.all([requireUser(), getNotifications(todayAR())]);
   return (
     <AppShell
       email={user.email ?? ""}
+      notifications={notifications}
       logout={
         <form action={logout}>
           <button
