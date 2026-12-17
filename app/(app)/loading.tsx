@@ -1,14 +1,20 @@
-// Se muestra al instante al cambiar de pantalla, mientras llegan los datos.
-// Next.js la precarga junto con los links, así el clic responde enseguida.
+import { Bone } from "@/components/ui/skeleton";
+
+// Se muestra al cambiar de pantalla, mientras llegan los datos.
+// Tiene la forma de una pantalla típica (título + tarjeta) para que no quede un
+// hueco negro, y aparece con un fundido corto.
 export default function Loading() {
   return (
-    <div className="animate-pulse space-y-6" aria-busy="true" aria-label="Cargando">
-      <div className="h-8 w-56 rounded-md bg-border/60" />
-      <div className="space-y-3 rounded-lg border border-border bg-surface p-5">
-        <div className="h-4 w-1/3 rounded bg-border/60" />
-        <div className="h-4 w-2/3 rounded bg-border/60" />
-        <div className="h-4 w-1/2 rounded bg-border/60" />
-        <div className="h-40 rounded bg-border/40" />
+    <div className="skeleton-in max-w-4xl space-y-6" aria-busy="true" aria-label="Cargando">
+      <div className="space-y-2">
+        <Bone className="h-7 w-52" />
+        <Bone className="h-4 w-80 max-w-full" />
+      </div>
+      <div className="space-y-4 rounded-xl border border-border bg-surface p-5 shadow-soft">
+        <Bone className="h-4 w-1/3" />
+        <Bone className="h-4 w-2/3" />
+        <Bone className="h-4 w-1/2" />
+        <Bone className="h-32" />
       </div>
     </div>
   );

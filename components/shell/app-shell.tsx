@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 import { CalendarIcon, ChartIcon, MenuIcon, PlusIcon, SearchIcon, SidebarIcon, XIcon } from "@/components/ui/icons";
 import { CommandPalette } from "./command-palette";
+import { NavigationFeedback } from "./navigation-feedback";
 import { isActive, NAV_GROUPS } from "./nav";
 
 const COLLAPSE_KEY = "sidebar-collapsed";
@@ -158,7 +159,9 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
             </button>
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-6">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-6">
+          <NavigationFeedback>{children}</NavigationFeedback>
+        </main>
       </div>
 
       <BottomNav pathname={pathname} onMenu={() => setDrawerOpen(true)} />
