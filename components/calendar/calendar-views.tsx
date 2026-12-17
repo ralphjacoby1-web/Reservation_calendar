@@ -15,13 +15,7 @@ const ViewContext = createContext<{
  * las mismas reservas, así que el servidor manda las dos y acá se muestra una.
  * La elección queda guardada (cookie) para el próximo mes y la próxima visita.
  */
-export function CalendarViews({
-  initial,
-  children,
-}: {
-  initial: View;
-  children: ReactNode;
-}) {
+export function CalendarViews({ initial, children }: { initial: View; children: ReactNode }) {
   const [view, setViewState] = useState<View>(initial);
   // Si se llega con otra vista pedida en la dirección (ej. desde "Ir a…"), se respeta.
   const [lastInitial, setLastInitial] = useState(initial);
@@ -39,11 +33,7 @@ export function CalendarViews({
       history.replaceState(history.state, "", url);
     }
   };
-  return (
-    <ViewContext.Provider value={{ view, setView }}>
-      {children}
-    </ViewContext.Provider>
-  );
+  return <ViewContext.Provider value={{ view, setView }}>{children}</ViewContext.Provider>;
 }
 
 function useView() {
@@ -62,11 +52,7 @@ const seg = (active: boolean) =>
 export function ViewToggle() {
   const { view, setView } = useView();
   return (
-    <div
-      className="flex gap-0.5 rounded-lg bg-white/[0.06] p-0.5"
-      role="tablist"
-      aria-label="Vista"
-    >
+    <div className="flex gap-0.5 rounded-lg bg-white/[0.06] p-0.5" role="tablist" aria-label="Vista">
       {(["grilla", "mes"] as const).map((v) => (
         <button
           key={v}
@@ -84,13 +70,7 @@ export function ViewToggle() {
 }
 
 /** Muestra solo la vista elegida, con un fundido al cambiar. */
-export function ViewPane({
-  show,
-  children,
-}: {
-  show: View;
-  children: ReactNode;
-}) {
+export function ViewPane({ show, children }: { show: View; children: ReactNode }) {
   const { view } = useView();
   if (view !== show) return null;
   return <div className="animate-[fade-in_200ms_ease-out]">{children}</div>;

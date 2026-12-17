@@ -5,11 +5,7 @@ import { Bone } from "@/components/ui/skeleton";
 // hueco negro, y aparece con un fundido corto.
 export default function Loading() {
   return (
-    <div
-      className="skeleton-in max-w-4xl space-y-6"
-      aria-busy="true"
-      aria-label="Cargando"
-    >
+    <div className="skeleton-in max-w-4xl space-y-6" aria-busy="true" aria-label="Cargando">
       <div className="space-y-2">
         <Bone className="h-7 w-52" />
         <Bone className="h-4 w-80 max-w-full" />

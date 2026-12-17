@@ -41,23 +41,13 @@ export function NavigationFeedback({ children }: { children: ReactNode }) {
   // Detecta el clic en un link interno que lleva a otra dirección.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-        return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a");
-      if (
-        !a ||
-        !a.href ||
-        (a.target && a.target !== "_self") ||
-        a.hasAttribute("download")
-      )
-        return;
+      if (!a || !a.href || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       const next = contentKey(url.pathname, url.searchParams);
-      const current = contentKey(
-        location.pathname,
-        new URLSearchParams(location.search),
-      );
+      const current = contentKey(location.pathname, new URLSearchParams(location.search));
       if (next === current) return;
       setTarget({ key: next, samePage: url.pathname === location.pathname });
     };

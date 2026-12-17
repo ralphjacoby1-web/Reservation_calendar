@@ -3,30 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  CalendarIcon,
-  ChartIcon,
-  MenuIcon,
-  PlusIcon,
-  SearchIcon,
-  SidebarIcon,
-  XIcon,
-} from "@/components/ui/icons";
+import { Logo } from "@/components/ui/logo";
+import { CalendarIcon, ChartIcon, MenuIcon, PlusIcon, SearchIcon, SidebarIcon, XIcon } from "@/components/ui/icons";
 import { CommandPalette } from "./command-palette";
 import { NavigationFeedback } from "./navigation-feedback";
 import { isActive, NAV_GROUPS } from "./nav";
 
 const COLLAPSE_KEY = "sidebar-collapsed";
 
-export function AppShell({
-  email,
-  logout,
-  children,
-}: {
-  email: string;
-  logout: ReactNode;
-  children: ReactNode;
-}) {
+export function AppShell({ email, logout, children }: { email: string; logout: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -80,12 +65,7 @@ export function AppShell({
           collapsed ? "w-[68px]" : "w-[240px]"
         }`}
       >
-        <SidebarContent
-          pathname={pathname}
-          collapsed={collapsed}
-          email={email}
-          logout={logout}
-        />
+        <SidebarContent pathname={pathname} collapsed={collapsed} email={email} logout={logout} />
       </aside>
 
       {/* Menú del celular: panel que entra desde la izquierda. */}
@@ -131,16 +111,11 @@ export function AppShell({
         <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="flex h-14 items-center gap-3 px-4 md:px-5">
             {/* Celular: marca + buscar + menú */}
-            <Link
-              href="/calendario"
-              className="flex min-w-0 items-center gap-2.5 md:hidden"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-                <CalendarIcon className="size-4" />
+            <Link href="/calendario" className="flex min-w-0 items-center gap-2.5 md:hidden">
+              <span className="grid size-8 shrink-0 place-items-center text-foreground">
+                <Logo className="h-7" />
               </span>
-              <span className="truncate text-[15px] font-semibold tracking-tight">
-                Reservas
-              </span>
+              <span className="truncate text-[15px] font-semibold tracking-tight">Reservas</span>
             </Link>
             <div className="ml-auto flex items-center gap-1 md:hidden">
               <button
@@ -191,10 +166,7 @@ export function AppShell({
 
       <BottomNav pathname={pathname} onMenu={() => setDrawerOpen(true)} />
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-      />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
@@ -218,20 +190,14 @@ function SidebarContent({
   const initial = (email[0] ?? "?").toUpperCase();
   return (
     <>
-      <div
-        className={`flex h-14 shrink-0 items-center gap-2.5 px-4 ${collapsed ? "justify-center px-0" : ""}`}
-      >
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-          <CalendarIcon className="size-4" />
+      <div className={`flex h-14 shrink-0 items-center gap-2.5 px-4 ${collapsed ? "justify-center px-0" : ""}`}>
+        <span className="grid size-8 shrink-0 place-items-center text-foreground">
+          <Logo className="h-7" />
         </span>
         {!collapsed && (
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-semibold tracking-tight">
-              Reservas
-            </span>
-            <span className="block truncate text-[11px] text-subtle">
-              Alquileres temporarios
-            </span>
+            <span className="block truncate text-sm font-semibold tracking-tight">Reservas</span>
+            <span className="block truncate text-[11px] text-subtle">Alquileres temporarios</span>
           </span>
         )}
       </div>
@@ -242,9 +208,7 @@ function SidebarContent({
             {collapsed ? (
               <div className="mx-2 mb-2 h-px bg-border" />
             ) : (
-              <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-subtle uppercase">
-                {g.label}
-              </p>
+              <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-subtle uppercase">{g.label}</p>
             )}
             <ul className="space-y-0.5">
               {g.items.map((item) => {
@@ -265,12 +229,8 @@ function SidebarContent({
                           : "text-muted hover:bg-white/[0.06] hover:text-foreground"
                       }`}
                     >
-                      <Icon
-                        className={`size-[18px] shrink-0 ${active ? "text-accent" : ""}`}
-                      />
-                      {!collapsed && (
-                        <span className="truncate">{item.label}</span>
-                      )}
+                      <Icon className={`size-[18px] shrink-0 ${active ? "text-accent" : ""}`} />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   </li>
                 );
@@ -281,20 +241,14 @@ function SidebarContent({
       </nav>
 
       <div className="border-t border-border/80 p-3">
-        <div
-          className={`flex items-center gap-2.5 ${collapsed ? "flex-col" : ""}`}
-        >
+        <div className={`flex items-center gap-2.5 ${collapsed ? "flex-col" : ""}`}>
           <span
             className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/15 text-xs font-semibold text-accent"
             title={email}
           >
             {initial}
           </span>
-          {!collapsed && (
-            <span className="min-w-0 flex-1 truncate text-xs text-muted">
-              {email}
-            </span>
-          )}
+          {!collapsed && <span className="min-w-0 flex-1 truncate text-xs text-muted">{email}</span>}
           {logout}
         </div>
       </div>
@@ -303,13 +257,7 @@ function SidebarContent({
 }
 
 /** Barra inferior del celular con las pantallas que más se usan. */
-function BottomNav({
-  pathname,
-  onMenu,
-}: {
-  pathname: string;
-  onMenu: () => void;
-}) {
+function BottomNav({ pathname, onMenu }: { pathname: string; onMenu: () => void }) {
   const tab = (active: boolean) =>
     `flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 ${
       active ? "text-foreground" : "text-subtle active:text-muted"
@@ -325,11 +273,7 @@ function BottomNav({
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <div className="flex h-16 items-stretch px-2">
-        <Link
-          href="/calendario"
-          className={tab(calendarActive)}
-          aria-current={calendarActive ? "page" : undefined}
-        >
+        <Link href="/calendario" className={tab(calendarActive)} aria-current={calendarActive ? "page" : undefined}>
           <CalendarIcon className="size-[22px]" />
           Calendario
         </Link>
@@ -340,20 +284,14 @@ function BottomNav({
         >
           <span
             className={`grid h-8 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform duration-150 active:scale-95 ${
-              newActive
-                ? "ring-2 ring-white/30 ring-offset-2 ring-offset-sidebar"
-                : ""
+              newActive ? "ring-2 ring-white/30 ring-offset-2 ring-offset-sidebar" : ""
             }`}
           >
             <PlusIcon className="size-5" />
           </span>
           Nueva
         </Link>
-        <Link
-          href="/reportes"
-          className={tab(reportsActive)}
-          aria-current={reportsActive ? "page" : undefined}
-        >
+        <Link href="/reportes" className={tab(reportsActive)} aria-current={reportsActive ? "page" : undefined}>
           <ChartIcon className="size-[22px]" />
           Reportes
         </Link>
