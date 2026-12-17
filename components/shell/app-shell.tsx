@@ -7,11 +7,23 @@ import { Logo } from "@/components/ui/logo";
 import { CalendarIcon, ChartIcon, MenuIcon, PlusIcon, SearchIcon, SidebarIcon, XIcon } from "@/components/ui/icons";
 import { CommandPalette } from "./command-palette";
 import { NavigationFeedback } from "./navigation-feedback";
+import { NotificationsBell } from "./notifications-bell";
+import type { Notification } from "@/lib/notifications";
 import { isActive, NAV_GROUPS } from "./nav";
 
 const COLLAPSE_KEY = "sidebar-collapsed";
 
-export function AppShell({ email, logout, children }: { email: string; logout: ReactNode; children: ReactNode }) {
+export function AppShell({
+  email,
+  logout,
+  notifications,
+  children,
+}: {
+  email: string;
+  logout: ReactNode;
+  notifications: Notification[];
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -118,6 +130,7 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
               <span className="truncate text-[15px] font-semibold tracking-tight">Reservas</span>
             </Link>
             <div className="ml-auto flex items-center gap-1 md:hidden">
+              <NotificationsBell initial={notifications} />
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -157,6 +170,9 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
                 {shortcut}
               </kbd>
             </button>
+            <div className="ml-auto hidden md:block">
+              <NotificationsBell initial={notifications} />
+            </div>
           </div>
         </header>
         <main className="min-w-0 flex-1 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] md:p-6">

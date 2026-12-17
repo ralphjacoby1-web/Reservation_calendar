@@ -138,7 +138,7 @@ export function Callout({
   className = "",
 }: {
   children: ReactNode;
-  tone?: "neutral" | "danger" | "accent";
+  tone?: "neutral" | "danger" | "accent" | "warning";
   icon?: ReactNode;
   className?: string;
 }) {
@@ -146,6 +146,7 @@ export function Callout({
     neutral: "border-border bg-surface text-muted",
     danger: "border-danger/30 bg-danger/[0.06] text-danger",
     accent: "border-accent/30 bg-accent/[0.07] text-foreground",
+    warning: "border-warning/30 bg-warning/[0.07] text-foreground",
   }[tone];
   return (
     <div className={`flex gap-3 rounded-xl border px-4 py-3 text-sm ${tones} ${className}`}>
@@ -205,6 +206,16 @@ export function ColorDot({ color, className = "size-2.5" }: { color: string; cla
     <span
       className={`inline-block shrink-0 rounded-full ${className}`}
       style={{ background: color }}
+    />
+  );
+}
+
+/** Puntito ámbar: la reserva todavía no está en Airbnb y/o Booking. */
+export function PendingDot({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-label="Todavía no está en Airbnb o Booking"
+      className={`inline-block size-2 shrink-0 rounded-full bg-warning ring-2 ring-black/40 ${className}`}
     />
   );
 }

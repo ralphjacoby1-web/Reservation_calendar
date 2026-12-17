@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { glass } from "@/components/ui";
+import { glass, PendingDot } from "@/components/ui";
 import { PlusIcon } from "@/components/ui/icons";
 import { formatShort, monthEnd, monthOf, monthStart, nights, weeksOfMonth, WEEKDAYS_SHORT } from "@/lib/dates";
 import { bookingColor, CONFLICT_BACKGROUND, SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
@@ -10,12 +10,16 @@ export function MonthView({
   today,
   properties,
   bookings,
+  pending = [],
 }: {
   month: string;
   today: string;
   properties: Property[];
   bookings: Booking[];
+  /** Reservas que Airbnb o Booking todavía no leyeron. */
+  pending?: string[];
 }) {
+  const isPending = new Set(pending);
   const weeks = weeksOfMonth(month);
   const byId = new Map(properties.map((p) => [p.id, p]));
   const visible = bookings.filter((b) => byId.has(b.property_id));
@@ -81,6 +85,7 @@ export function MonthView({
                           title={`${p.name}: ${b.guest_name} · ${SOURCE_LABELS[b.source]}${b.status === "conflicto" ? " · CONFLICTO" : ""}`}
                         >
                           <span className="hidden sm:inline">
+                            {isPending.has(b.id) && <PendingDot className="mr-1 align-middle" />}
                             {b.status === "conflicto" ? "⚠ " : ""}
                             {b.check_in === day ? "→ " : ""}
                             {b.guest_name} · {p.name}
@@ -122,7 +127,8 @@ export function MonthView({
                       }}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">
+                      <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
+                        {isPending.has(b.id) && <PendingDot />}
                         {conflict ? "⚠ " : ""}
                         {b.guest_name}
                       </span>

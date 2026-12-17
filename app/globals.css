@@ -23,6 +23,7 @@
   --accent: #e5e5e5;
   --danger: #ef4444;
   --success: #22c55e;
+  --warning: #f59e0b;
   --weekend: rgb(255 255 255 / 0.025);
   --today: #fafafa;
 }
@@ -45,6 +46,7 @@
   --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-weekend: var(--weekend);
   --color-today: var(--today);
   --font-sans: var(--font-app-sans);

@@ -49,11 +49,11 @@ Se hace una sola vez. Son 4 pasos:
 
 **b) Crear el secreto del cron.** Inventá una contraseña larga (por ejemplo, 40 letras y números al azar; no uses símbolos raros). En Vercel → **Settings → Environment Variables** agregá `CRON_SECRET` con ese valor (tildando Production y Preview) y hacé **Redeploy**.
 
-**c) Programar la sincronización cada hora.** Abrí [`supabase/cron_sync_ical.sql`](./supabase/cron_sync_ical.sql), copialo en Supabase → **SQL Editor → New query**, y antes de tocar Run reemplazá las dos partes marcadas con `<<< >>>`:
+**c) Programar la sincronización cada 30 minutos.** Abrí [`supabase/cron_sync_ical.sql`](./supabase/cron_sync_ical.sql), copialo en Supabase → **SQL Editor → New query**, y antes de tocar Run reemplazá las dos partes marcadas con `<<< >>>`:
    - la dirección de la app en Vercel (la de producción, ej. `https://reservation-calendar-xyz.vercel.app`, sin barra al final),
    - el mismo `CRON_SECRET` del paso b.
 
-   Tocá **Run**. Para comprobar que anda, esperá a que pase la hora y siete minutos, y corré en el SQL Editor:
+   Tocá **Run**. Para comprobar que anda, esperá a que pasen los minutos 7 o 37 de la hora, y corré en el SQL Editor:
    ```sql
    select status_code, content from net._http_response order by created desc limit 3;
    ```
@@ -68,12 +68,29 @@ Se hace una sola vez. Son 4 pasos:
 
 #### Cómo funciona
 
-- Cada hora (o al tocar **Sincronizar ahora**) la app lee los calendarios. Las reservas de Airbnb se ven en rosa y las de Booking en azul; las manuales, con el color de la propiedad.
+- Cada 30 minutos (o al tocar **Sincronizar ahora**) la app lee los calendarios. Las reservas de Airbnb se ven en rosa y las de Booking en azul; las manuales, con el color de la propiedad.
 - Airbnb y Booking no mandan el nombre del huésped: aparece "Airbnb HM…" (código de la reserva) o "Booking". Se puede abrir la reserva y completar nombre, teléfono, precio y notas; la sincronización no los pisa.
 - Si una reserva se cancela en la plataforma, desaparece del calendario en la siguiente sincronización.
 - Si una reserva importada se superpone con otra, **no se pierde**: aparece rayada en rojo con ⚠ y un aviso arriba del calendario. Hay que resolverlo en la plataforma.
 - Los días que la plataforma bloquea porque ya están ocupados por una reserva nuestra se ignoran (son el "eco" de nuestro propio calendario).
 - Airbnb y Booking releen el calendario de la app cuando ellas quieren (entre 30 minutos y unas horas). En ese rato puede entrar una reserva doble: por eso existe el aviso de conflicto.
+
+### 4. Avisos y WhatsApp
+
+**a) Actualizar la base.** Supabase → **SQL Editor → New query** → pegar todo [`supabase/migrations/0004_avisos.sql`](./supabase/migrations/0004_avisos.sql) → **Run**. Se puede volver a correr. Si la sincronización ya estaba programada cada hora, pasala a cada 30 minutos con:
+
+```sql
+select cron.alter_job((select jobid from cron.job where jobname = 'sync-ical'), schedule := '7,37 * * * *');
+```
+
+Con eso aparece la **campana de avisos** arriba a la derecha. Cada vez que se carga o se cambia una reserva, queda marcada como **Importante** (punto ámbar en el calendario) hasta que Airbnb y/o Booking lean el calendario de la app. Se borra sola. Si una propiedad tiene cargado el link de Airbnb o Booking pero esa plataforma nunca leyó el link de la app, el aviso dice que falta pegarlo allá. Abrir el link de exportación en el navegador no cuenta como lectura de la plataforma.
+
+**b) WhatsApp (opcional).** Cada reserva cargada a mano manda un WhatsApp a un número avisando que hay que marcar esas fechas como ocupadas en Airbnb y/o Booking. Usa [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/), que es gratis:
+   1. Desde el WhatsApp que va a recibir los avisos, agendar el número del bot que figura en esa página y mandarle el mensaje `I allow callmebot to send me messages`.
+   2. El bot contesta con una **apikey** (un número).
+   3. En Vercel → **Settings → Environment Variables** agregar `CALLMEBOT_PHONE` (el número con código de país, ej. `+5491122334455`) y `CALLMEBOT_APIKEY`, y hacer **Redeploy**.
+
+   Sin esas dos variables, no se manda nada.
 
 ## Correrla en tu compu (opcional)
 

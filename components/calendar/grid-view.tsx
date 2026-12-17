@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { glass } from "@/components/ui";
+import { glass, PendingDot } from "@/components/ui";
 import { ScrollToToday } from "./scroll-to-today";
 import { daysOfMonth, formatDate, spanInMonth, weekdayMon0, WEEKDAYS_SHORT } from "@/lib/dates";
 import { bookingColor, CONFLICT_BACKGROUND, SOURCE_LABELS, type Booking, type Property } from "@/lib/types";
@@ -10,12 +10,16 @@ export function GridView({
   today,
   properties,
   bookings,
+  pending = [],
 }: {
   month: string;
   today: string;
   properties: Property[];
   bookings: Booking[];
+  /** Reservas que Airbnb o Booking todavía no leyeron. */
+  pending?: string[];
 }) {
+  const isPending = new Set(pending);
   const days = daysOfMonth(month);
   // En el celular la columna de propiedades es más angosta y cada día tiene ancho fijo.
   const cols = `var(--name-col) repeat(${days.length}, minmax(var(--day-col), 1fr))`;
@@ -104,11 +108,12 @@ export function GridView({
                     gridColumn: `${span.start + 2} / ${span.end + 2}`,
                     background: conflict ? CONFLICT_BACKGROUND : bookingColor(b, p),
                   }}
-                  title={`${b.guest_name} · ${formatDate(b.check_in)} → ${formatDate(b.check_out)} · ${SOURCE_LABELS[b.source]}${conflict ? " · CONFLICTO" : ""}`}
+                  title={`${b.guest_name} · ${formatDate(b.check_in)} → ${formatDate(b.check_out)} · ${SOURCE_LABELS[b.source]}${conflict ? " · CONFLICTO" : ""}${isPending.has(b.id) ? " · Todavía no está en Airbnb/Booking" : ""}`}
                   className={`z-10 my-3 flex items-center overflow-hidden px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(0_0_0/0.12)] ring-1 ring-black/5 transition-[filter,box-shadow,transform] duration-150 ease-out hover:-translate-y-px hover:shadow-md hover:brightness-110 ${
                     span.startsBefore ? "" : "ml-1 rounded-l-lg"
                   } ${span.endsAfter ? "" : "mr-1 rounded-r-lg"}`}
                 >
+                  {isPending.has(b.id) && <PendingDot className="mr-1.5" />}
                   {conflict ? "⚠ " : ""}
                   {b.guest_name}
                   {b.source !== "manual" && !b.guest_name.startsWith(SOURCE_LABELS[b.source]) && (
