@@ -1,0 +1,29 @@
+{
+  "name": "ralph-login",
+  "version": "1.0.0",
+  "description": "Pantalla de login reutilizable (formulario oscuro + panel con imagen) para proyectos Next.js / React 19.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./supabase": "./src/supabase.ts",
+    "./styles.css": "./styles.css",
+    "./login-art.png": {
+      "types": "./login-art.png.d.ts",
+      "default": "./login-art.png"
+    }
+  },
+  "files": [
+    "src",
+    "styles.css",
+    "login-art.png",
+    "login-art.png.d.ts",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}
