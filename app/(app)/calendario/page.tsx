@@ -27,14 +27,13 @@ export default async function CalendarPage({
   const month = sp.mes && isMonth(sp.mes) ? sp.mes : monthOf(today);
   const view: View = sp.vista === "mes" ? "mes" : "grilla";
 
-  const allProperties = await getProperties();
-  const properties = sp.propiedad ? allProperties.filter((p) => p.id === sp.propiedad) : allProperties;
-
-  // La vista mensual muestra hasta 6 días antes y después del mes.
-  const [bookings, conflicts] = await Promise.all([
+  // Las tres consultas en paralelo. La vista mensual muestra hasta 6 días antes y después del mes.
+  const [allProperties, bookings, conflicts] = await Promise.all([
+    getProperties(),
     getBookingsInRange(addDays(monthStart(month), -7), addDays(monthEnd(month), 7)),
     getConflicts(today),
   ]);
+  const properties = sp.propiedad ? allProperties.filter((p) => p.id === sp.propiedad) : allProperties;
 
   const href = (changes: Partial<{ mes: string; vista: View; propiedad: string | null }>) => {
     const params = new URLSearchParams();
