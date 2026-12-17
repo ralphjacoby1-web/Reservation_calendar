@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { countBookings, formatPercent, kpis, occupancy, reportProperties } from "@/lib/reports";
+import {
+  countBookings,
+  filterBookings,
+  formatPercent,
+  income,
+  kpis,
+  occupancy,
+  parseFilter,
+  reportProperties,
+} from "@/lib/reports";
 import type { Booking, Property } from "@/lib/types";
 
 type B = Pick<Booking, "property_id" | "check_in" | "check_out" | "source" | "status">;
@@ -30,7 +39,12 @@ describe("reportes: cantidad de reservas", () => {
   it("cuenta por mes de llegada, propiedad y plataforma", () => {
     expect(rows[0].total).toBe(3);
     expect(rows[0].byProperty).toEqual({ A: 2, B: 1 });
-    expect(rows[0].bySource).toEqual({ manual: 1, airbnb: 1, booking: 1, otro: 0 });
+    expect(rows[0].bySource).toEqual({
+      manual: 1,
+      airbnb: 1,
+      booking: 1,
+      otro: 0,
+    });
     expect(rows[1].total).toBe(0);
   });
 
@@ -107,5 +121,68 @@ describe("kpis", () => {
     expect(k.occupancy.current).toBeCloseTo(11 / 31 / 2);
     expect(k.occupancy.previous).toBeCloseTo(2 / 28 / 2);
     expect(k.arrivals).toEqual({ next7: 1, last7: 1 });
+  });
+});
+
+describe("reportes: filtro por plataforma e ingresos", () => {
+  type IB = B & Pick<Booking, "currency" | "total_price" | "deposit">;
+  const m = (
+    check_in: string,
+    total_price: number | null,
+    currency: IB["currency"] = "ARS",
+    deposit = 0,
+    source: B["source"] = "manual",
+    status: B["status"] = "confirmada",
+  ): IB => ({
+    ...b("A", check_in, "2027-12-31", source, status),
+    total_price,
+    currency,
+    deposit,
+  });
+
+  it("filtra por plataforma", () => {
+    const list = [
+      m("2027-01-01", 1, "ARS", 0, "manual"),
+      m("2027-01-01", 1, "ARS", 0, "airbnb"),
+      m("2027-01-01", 1, "ARS", 0, "booking"),
+    ];
+    expect(filterBookings(list, "todas")).toHaveLength(3);
+    expect(filterBookings(list, "privado").map((x) => x.source)).toEqual(["manual"]);
+    expect(filterBookings(list, "airbnb").map((x) => x.source)).toEqual(["airbnb"]);
+    expect(parseFilter("booking")).toBe("booking");
+    expect(parseFilter("cualquiera")).toBe("todas");
+    expect(parseFilter(undefined)).toBe("todas");
+  });
+
+  it("suma pesos y dólares por separado, solo privadas, sin canceladas", () => {
+    const { rows, totals } = income(
+      [
+        m("2027-01-10", 100000, "ARS", 30000),
+        m("2027-01-20", 50000.5, "ARS"),
+        m("2027-01-25", 400, "USD", 100),
+        m("2027-02-01", null),
+        m("2027-02-03", 999, "ARS", 0, "airbnb"),
+        m("2027-02-05", 777, "ARS", 0, "manual", "cancelada"),
+        m("2026-12-30", 5000, "ARS"),
+      ],
+      2027,
+    );
+    expect(rows[0].ARS).toEqual({
+      total: 150000.5,
+      deposit: 30000,
+      pending: 120000.5,
+      count: 2,
+    });
+    expect(rows[0].USD).toEqual({
+      total: 400,
+      deposit: 100,
+      pending: 300,
+      count: 1,
+    });
+    expect(rows[1].ARS.total).toBe(0);
+    expect(rows[1].noPrice).toBe(1);
+    expect(totals.ARS.total).toBe(150000.5);
+    expect(totals.USD.count).toBe(1);
+    expect(totals.noPrice).toBe(1);
   });
 });

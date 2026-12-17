@@ -2,25 +2,31 @@
 
 import { useState } from "react";
 
-export type BarSeries = { name: string; values: number[] };
+export type BarSeries = { name: string; values: number[]; color?: string };
 
 /** Tonos de gris para cada serie (monocromo, como el resto de los gráficos). */
 export const SERIES_SHADES = ["#f5f5f5", "#8a8a8a", "#4a4a4a", "#c4c4c4", "#6a6a6a"];
 
-/** Barras agrupadas por categoría (ej. meses), valores en porcentaje 0–100. */
+/** Barras agrupadas por categoría (ej. meses). Por defecto, valores en porcentaje 0–100. */
 export function BarChart({
   categories,
   titles,
   series,
   height = 200,
-  format = (v: number) => `${v}%`,
+  unit = "%",
+  max = 100,
 }: {
   categories: string[];
   titles: string[];
   series: BarSeries[];
   height?: number;
-  format?: (v: number) => string;
+  /** Lo que va después del número en el tooltip ("%" o nada). */
+  unit?: "%" | "";
+  /** Valor que llega hasta arriba del gráfico. */
+  max?: number;
 }) {
+  const color = (s: BarSeries, si: number) => s.color ?? SERIES_SHADES[si % SERIES_SHADES.length];
+  const h = (v: number) => (max > 0 ? Math.min(100, (v / max) * 100) : 0);
   const [hover, setHover] = useState<number | null>(null);
 
   return (
@@ -53,8 +59,8 @@ export function BarChart({
                 key={s.name}
                 className="w-full max-w-3 rounded-t-[3px] transition-opacity duration-150"
                 style={{
-                  height: `${Math.max(s.values[i], s.values[i] > 0 ? 1.5 : 0)}%`,
-                  background: SERIES_SHADES[si % SERIES_SHADES.length],
+                  height: `${Math.max(h(s.values[i]), s.values[i] > 0 ? 1.5 : 0)}%`,
+                  background: color(s, si),
                   opacity: hover == null || hover === i ? 1 : 0.45,
                 }}
               />
@@ -68,12 +74,12 @@ export function BarChart({
                 <p className="mb-1 font-medium text-muted">{titles[i]}</p>
                 {series.map((s, si) => (
                   <p key={s.name} className="flex items-center gap-2">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ background: SERIES_SHADES[si % SERIES_SHADES.length] }}
-                    />
+                    <span className="size-2 rounded-full" style={{ background: color(s, si) }} />
                     <span className="text-muted">{s.name}</span>
-                    <span className="ml-auto pl-3 font-semibold tabular-nums">{format(s.values[i])}</span>
+                    <span className="ml-auto pl-3 font-semibold tabular-nums">
+                      {s.values[i]}
+                      {unit}
+                    </span>
                   </p>
                 ))}
               </div>

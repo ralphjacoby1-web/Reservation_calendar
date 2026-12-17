@@ -1,21 +1,27 @@
 "use client";
 
 import { useId, useState } from "react";
+import { type Currency, formatMoney } from "@/lib/money";
+import { compactNumber, niceMax } from "./scale";
 
 export type AreaPoint = { label: string; title: string; value: number };
 
 /** Gráfico de área monocromo con línea vertical y tooltip al pasar el mouse. */
 export function AreaChart({
   points,
-  format = String,
   seriesLabel,
   height = 240,
+  currency,
 }: {
   points: AreaPoint[];
-  format?: (v: number) => string;
   seriesLabel: string;
   height?: number;
+  /** Si los valores son plata: el tooltip muestra "$ 150.000" y el eje "150 mil". */
+  currency?: Currency;
 }) {
+  const format = (v: number) => (currency ? formatMoney(v, currency) : String(v));
+  const tickFormat = currency ? compactNumber : String;
+  const axisWidth = currency ? 52 : 32;
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
   const W = 1000;
@@ -39,14 +45,17 @@ export function AreaChart({
   return (
     <div className="flex gap-3">
       {/* Eje Y */}
-      <div className="relative w-8 shrink-0 text-right text-[11px] text-subtle tabular-nums" style={{ height }}>
+      <div
+        className="relative shrink-0 text-right text-[11px] text-subtle tabular-nums"
+        style={{ height, width: axisWidth }}
+      >
         {ticks.map((t) => (
           <span
             key={t}
             className="absolute right-0 -translate-y-1/2"
             style={{ top: `${(1 - (t / max) * 0.92) * 100}%` }}
           >
-            {t}
+            {tickFormat(t)}
           </span>
         ))}
       </div>
@@ -92,7 +101,10 @@ export function AreaChart({
               />
               <div
                 className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-white"
-                style={{ left: `${pct(hover)}%`, top: `${(y(active.value) / H) * 100}%` }}
+                style={{
+                  left: `${pct(hover)}%`,
+                  top: `${(y(active.value) / H) * 100}%`,
+                }}
               />
               <div
                 className="pointer-events-none absolute top-2 z-10 rounded-lg border border-border bg-surface-3 px-3 py-2 text-xs shadow-pop"
@@ -130,11 +142,6 @@ export function AreaChart({
       </div>
     </div>
   );
-}
-
-function niceMax(v: number) {
-  const steps = [4, 8, 12, 16, 20, 40, 60, 80, 100, 200, 400, 1000];
-  return steps.find((s) => s >= v) ?? Math.ceil(v / 1000) * 1000;
 }
 
 /** Curva suave (Catmull-Rom → Bézier) que no se pasa de los valores. */
