@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { Logo } from "@/components/ui/logo";
 import { CalendarIcon, ChartIcon, MenuIcon, PlusIcon, SearchIcon, SidebarIcon, XIcon } from "@/components/ui/icons";
 import { CommandPalette } from "./command-palette";
 import { isActive, NAV_GROUPS } from "./nav";
@@ -110,8 +111,8 @@ export function AppShell({ email, logout, children }: { email: string; logout: R
           <div className="flex h-14 items-center gap-3 px-4 md:px-5">
             {/* Celular: marca + buscar + menú */}
             <Link href="/calendario" className="flex min-w-0 items-center gap-2.5 md:hidden">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-                <CalendarIcon className="size-4" />
+              <span className="grid size-8 shrink-0 place-items-center text-foreground">
+                <Logo className="h-7" />
               </span>
               <span className="truncate text-[15px] font-semibold tracking-tight">Reservas</span>
             </Link>
@@ -187,8 +188,8 @@ function SidebarContent({
   return (
     <>
       <div className={`flex h-14 shrink-0 items-center gap-2.5 px-4 ${collapsed ? "justify-center px-0" : ""}`}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-          <CalendarIcon className="size-4" />
+        <span className="grid size-8 shrink-0 place-items-center text-foreground">
+          <Logo className="h-7" />
         </span>
         {!collapsed && (
           <span className="min-w-0 leading-tight">
