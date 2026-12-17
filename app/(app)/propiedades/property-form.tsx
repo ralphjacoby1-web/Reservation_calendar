@@ -12,9 +12,9 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
   const isNew = !property;
 
   return (
-    <form action={action} className="grid grid-cols-1 items-end gap-3 md:grid-cols-[2fr_2fr_auto_80px_auto_auto]">
+    <form action={action} className="grid grid-cols-[auto_1fr] items-end gap-3 md:grid-cols-[2fr_2fr_auto_80px_auto_auto]">
       {property && <input type="hidden" name="id" value={property.id} />}
-      <label className="block">
+      <label className="col-span-2 block md:col-span-1">
         <span className="mb-1.5 block text-xs font-medium text-muted">Nombre</span>
         <input
           name="name"
@@ -24,7 +24,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           className={inputClass}
         />
       </label>
-      <label className="block">
+      <label className="col-span-2 block md:col-span-1">
         <span className="mb-1.5 block text-xs font-medium text-muted">Dirección</span>
         <input name="address" defaultValue={property?.address ?? ""} className={inputClass} />
       </label>
@@ -35,7 +35,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           name="color"
           list="property-colors"
           defaultValue={property?.color ?? COLORS[(nextOrder ?? 0) % COLORS.length]}
-          className="h-9 w-14 cursor-pointer rounded-lg border border-border-strong bg-input p-1"
+          className="h-11 w-14 cursor-pointer rounded-lg sm:h-9 border border-border-strong bg-input p-1"
         />
       </label>
       <label className="block">
@@ -47,7 +47,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
           className={inputClass}
         />
       </label>
-      <label className="flex h-9 cursor-pointer items-center gap-2 text-sm">
+      <label className="col-span-2 flex h-9 cursor-pointer items-center gap-2 text-sm md:col-span-1">
         <input
           type="checkbox"
           name="active"
@@ -56,7 +56,12 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
         />
         Activa
       </label>
-      <Button type="submit" variant={isNew ? "primary" : "secondary"} disabled={pending}>
+      <Button
+        type="submit"
+        variant={isNew ? "primary" : "secondary"}
+        disabled={pending}
+        className="col-span-2 h-11 md:col-span-1 md:h-9"
+      >
         {pending ? "Guardando…" : isNew ? "Agregar" : "Guardar"}
       </Button>
       <datalist id="property-colors">
@@ -65,7 +70,7 @@ export function PropertyForm({ property, nextOrder }: { property?: Property; nex
         ))}
       </datalist>
       {state?.errors?.length ? (
-        <div className="md:col-span-6">
+        <div className="col-span-2 md:col-span-6">
           <ErrorList errors={state.errors} />
         </div>
       ) : null}

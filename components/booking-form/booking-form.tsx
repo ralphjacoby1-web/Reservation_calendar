@@ -35,11 +35,12 @@ export function BookingForm({
   const saldo = p != null && !Number.isNaN(p) && !Number.isNaN(d ?? 0) ? balance(p, d) : null;
 
   return (
-    <form action={action} className="space-y-7">
+    <form action={action} className="space-y-6 sm:space-y-7">
       {defaults.id && <input type="hidden" name="id" value={defaults.id} />}
 
       <FormSection title="Huésped y estadía" hint="Quién viene, a qué propiedad y en qué fechas.">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* En el celular: propiedad arriba y las dos fechas lado a lado. */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 [&>*:first-child]:col-span-2 md:[&>*:first-child]:col-span-1">
           <Field label="Propiedad">
             {imported && <input type="hidden" name="property_id" value={defaults.property_id} />}
             <select
@@ -107,7 +108,7 @@ export function BookingForm({
       </FormSection>
 
       <FormSection title="Importes y origen" hint="Precio total, seña y cómo llegó la reserva.">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
           {imported ? (
             <input type="hidden" name="origin" value="directa" />
           ) : (
@@ -162,13 +163,13 @@ export function BookingForm({
       <ErrorList errors={state?.errors} />
 
       <div className="flex items-center gap-3 border-t border-border pt-5">
-        <Button type="submit" disabled={pending} className="h-10 px-5">
+        <Button type="submit" disabled={pending} className="h-11 flex-1 px-5 sm:h-10 sm:flex-none">
           {!pending && (
             <CheckIcon className="size-4 transition-transform duration-200 ease-out group-hover:scale-110" />
           )}
           {pending ? "Guardando…" : defaults.id ? "Guardar cambios" : "Crear reserva"}
         </Button>
-        <Link href={cancelHref} className={buttonClass("ghost", "h-10")}>
+        <Link href={cancelHref} className={buttonClass("ghost", "h-11 sm:h-10")}>
           Cancelar
         </Link>
       </div>

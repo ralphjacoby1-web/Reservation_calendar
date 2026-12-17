@@ -25,7 +25,13 @@ export function BarChart({
 
   return (
     <div>
-      <div className="relative flex items-end gap-1.5" style={{ height }} onMouseLeave={() => setHover(null)}>
+      <div
+        className="relative flex items-end gap-1.5"
+        style={{ height }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setHover(null);
+        }}
+      >
         {[0, 50, 100].map((t) => (
           <div
             key={t}
@@ -39,7 +45,8 @@ export function BarChart({
             className={`relative flex h-full flex-1 items-end justify-center gap-[3px] rounded-md transition-colors duration-150 ${
               hover === i ? "bg-white/[0.04]" : ""
             }`}
-            onMouseEnter={() => setHover(i)}
+            onPointerEnter={() => setHover(i)}
+            onPointerDown={() => setHover(i)}
           >
             {series.map((s, si) => (
               <div

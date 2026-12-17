@@ -11,9 +11,9 @@ export function PageTitle({
   description?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-4 md:mb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight md:text-2xl">{children}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-muted">{description}</p>}
       </div>
       {actions}
@@ -34,7 +34,7 @@ export function Card({
   /** Sin padding interno (para tablas de borde a borde). */
   flush?: boolean;
 }) {
-  return <div className={`rounded-2xl ${flush ? "overflow-hidden" : "p-5"} ${glass} ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl ${flush ? "overflow-hidden" : "p-4 sm:p-5"} ${glass} ${className}`}>{children}</div>;
 }
 
 /** Título de tarjeta o sección. */
@@ -92,7 +92,7 @@ export function NudgeIcon({ children }: { children: ReactNode }) {
 }
 
 export const inputClass =
-  "w-full h-9 rounded-lg border border-border-strong bg-input px-3 text-sm text-foreground placeholder:text-subtle/70 transition-[border-color,box-shadow] duration-150 focus:border-zinc-500 focus:ring-2 focus:ring-white/10 focus:outline-none read-only:bg-surface-2 disabled:bg-surface-2 disabled:text-muted [&:is(textarea)]:h-auto [&:is(textarea)]:py-2";
+  "w-full h-11 sm:h-9 rounded-lg border border-border-strong bg-input px-3 text-base sm:text-sm text-foreground placeholder:text-subtle/70 transition-[border-color,box-shadow] duration-150 focus:border-zinc-500 focus:ring-2 focus:ring-white/10 focus:outline-none read-only:bg-surface-2 disabled:bg-surface-2 disabled:text-muted [&:is(textarea)]:h-auto [&:is(textarea)]:py-2";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (

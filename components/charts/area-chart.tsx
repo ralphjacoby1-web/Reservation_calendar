@@ -28,6 +28,12 @@ export function AreaChart({
   const area = `${line} L ${x(n - 1)} ${H} L ${x(0)} ${H} Z`;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(max * t));
   const active = hover == null ? null : points[hover];
+  // Con mouse se sigue el puntero; en el celular, tocando el gráfico.
+  const pick = (el: HTMLElement, clientX: number) => {
+    const r = el.getBoundingClientRect();
+    const i = Math.round(((clientX - r.left) / r.width) * (n - 1));
+    setHover(Math.max(0, Math.min(n - 1, i)));
+  };
   const pct = (i: number) => (n <= 1 ? 50 : (i / (n - 1)) * 100);
 
   return (
@@ -49,12 +55,11 @@ export function AreaChart({
         <div
           className="relative"
           style={{ height }}
-          onMouseLeave={() => setHover(null)}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const i = Math.round(((e.clientX - r.left) / r.width) * (n - 1));
-            setHover(Math.max(0, Math.min(n - 1, i)));
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setHover(null);
           }}
+          onPointerDown={(e) => pick(e.currentTarget, e.clientX)}
+          onPointerMove={(e) => pick(e.currentTarget, e.clientX)}
         >
           {/* Líneas guía */}
           {ticks.map((t) => (

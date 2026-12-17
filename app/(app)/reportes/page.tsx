@@ -16,11 +16,13 @@ import {
 } from "@/lib/reports";
 import { SOURCE_COLORS, SOURCE_LABELS } from "@/lib/types";
 
-const th = "px-4 py-2.5 text-right text-xs font-medium text-subtle first:text-left whitespace-nowrap";
-const td = "px-4 py-2.5 text-right tabular-nums first:text-left";
+// La primera columna (el mes) queda fija al deslizar la tabla en el celular.
+const firstCol = "first:sticky first:left-0 first:z-10 first:bg-surface";
+const th = `px-4 py-2.5 text-right text-xs font-medium text-subtle first:text-left whitespace-nowrap ${firstCol}`;
+const td = `px-4 py-2.5 text-right tabular-nums first:text-left whitespace-nowrap ${firstCol}`;
 const row = "border-b border-border/70 transition-colors duration-150 hover:bg-white/[0.03]";
-const totalRow = "font-semibold bg-surface-2";
-const thead = "border-y border-border bg-surface-2";
+const totalRow = "font-semibold bg-surface-2 [&>*:first-child]:bg-surface-2";
+const thead = "border-y border-border bg-surface-2 [&>*:first-child]:bg-surface-2";
 
 /** Color de cada plataforma en la leyenda (las manuales no tienen uno propio). */
 const SOURCE_DOT: Record<string, string> = {
@@ -118,7 +120,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   );
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-6xl space-y-4 sm:space-y-6">
       <PageTitle
         description="Cantidad de reservas por mes y ocupación de cada propiedad."
         actions={
@@ -136,7 +138,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       {properties.length === 0 && <Card className="text-sm">Todavía no hay propiedades cargadas.</Card>}
 
       {/* Tarjetas: mes contra el anterior */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
         <Kpi
           label={`Reservas en ${monthName(kpiMonth).toLowerCase()}`}
           value={String(k.bookings.current)}
@@ -224,7 +226,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       )}
 
       <Card flush>
-        <div className="px-5 pt-5">
+        <div className="px-4 pt-4 sm:px-5 sm:pt-5">
           <SectionTitle hint="Cada reserva cuenta en el mes en que llega el huésped. No se cuentan las canceladas.">
             Cantidad de reservas
           </SectionTitle>
@@ -233,7 +235,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <table className="w-full text-sm">
             <thead>
               <tr className="border-t border-border text-[11px] tracking-wider text-subtle uppercase">
-                <th className="px-4 pt-2.5 pb-1 text-left font-semibold" />
+                <th className="sticky left-0 z-10 bg-surface px-4 pt-2.5 pb-1 text-left font-semibold" />
                 {properties.length > 0 && (
                   <th
                     colSpan={properties.length}
@@ -291,7 +293,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </Card>
 
       <Card flush>
-        <div className="px-5 pt-5">
+        <div className="px-4 pt-4 sm:px-5 sm:pt-5">
           <SectionTitle hint="Noches ocupadas sobre noches del mes.">Ocupación</SectionTitle>
         </div>
         <div className="overflow-x-auto">
@@ -317,7 +319,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                     const o = occ.get(p.id)!.get(m)!;
                     return (
                       <td key={p.id} className={td}>
-                        <span className="ml-auto block w-36">
+                        <span className="ml-auto block w-28 sm:w-36">
                           <span className="flex items-baseline justify-end gap-1.5">
                             {formatPercent(o)}
                             <span className="text-xs font-normal text-subtle">

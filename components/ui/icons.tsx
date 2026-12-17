@@ -116,3 +116,5 @@ export const KeyIcon = make(
   </>,
 );
 export const ChevronDownIcon = make(<path d="m6 9 6 6 6-6" />);
+export const MenuIcon = make(<path d="M4 7h16M4 12h16M4 17h16" />);
+export const XIcon = make(<path d="M18 6 6 18M6 6l12 12" />);
