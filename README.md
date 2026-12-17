@@ -23,7 +23,14 @@ Calendario de reservas que unifica Airbnb, Booking y reservas manuales en una so
 2. **SQL Editor → New query**: pegar todo el contenido de [`supabase/migrations/0001_base.sql`](./supabase/migrations/0001_base.sql) y tocar **Run**. Se puede volver a correr sin problema. (`0002` solo hace falta en bases creadas con la versión anterior.)
 3. **Authentication → Sign In / Providers**: desactivar *Allow new users to sign up* (los usuarios se crean desde la app).
 4. **Authentication → Users → Add user → Create new user**: crear tu primer usuario con email y contraseña, tildando *Auto Confirm User*. Los demás se pueden crear después desde la pantalla *Usuarios* de la app.
-5. **Project Settings → API Keys**: copiar la URL del proyecto, la *Publishable key* y la *Secret key*.
+5. **Administrador**: solo el administrador puede agregar o quitar usuarios (y nadie lo puede borrar desde la app). En **SQL Editor** correr, con tu email:
+
+   ```sql
+   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}' where email = 'TU_EMAIL';
+   ```
+
+   Para sacarle el rol a alguien: `update auth.users set raw_app_meta_data = raw_app_meta_data - 'role' where email = '...';`
+6. **Project Settings → API Keys**: copiar la URL del proyecto, la *Publishable key* y la *Secret key*.
 
 ### 2. Vercel
 
