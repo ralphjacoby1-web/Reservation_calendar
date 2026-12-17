@@ -87,7 +87,10 @@ export function occupancy(
       yearNights += n;
       yearAvailable += days.length;
     }
-    perMonth.set(String(year), { nights: yearNights, available: yearAvailable });
+    perMonth.set(String(year), {
+      nights: yearNights,
+      available: yearAvailable,
+    });
     out.set(id, perMonth);
   }
   return out;
@@ -144,6 +147,103 @@ export function kpis(bookings: ReportBooking[], propertyIds: string[], month: st
     month,
     bookings: { current: count(month), previous: count(prev) },
     occupancy: { current: occ(month), previous: occ(prev) },
-    arrivals: { next7: arrivalsBetween(today, addDays(today, 7)), last7: arrivalsBetween(addDays(today, -7), today) },
+    arrivals: {
+      next7: arrivalsBetween(today, addDays(today, 7)),
+      last7: arrivalsBetween(addDays(today, -7), today),
+    },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Filtro por plataforma e ingresos de las reservas privadas (manuales).
+
+/** Filtro de arriba de Reportes. "privado" = reservas cargadas a mano. */
+export const REPORT_FILTERS = ["todas", "airbnb", "booking", "privado"] as const;
+export type ReportFilter = (typeof REPORT_FILTERS)[number];
+
+export const FILTER_LABELS: Record<ReportFilter, string> = {
+  todas: "Todas",
+  airbnb: "Airbnb",
+  booking: "Booking",
+  privado: "Privado",
+};
+
+/** Nombre de cada plataforma en Reportes (las manuales se llaman "Privado"). */
+export const REPORT_SOURCE_LABELS: Record<BookingSource, string> = {
+  manual: "Privado",
+  airbnb: "Airbnb",
+  booking: "Booking",
+  otro: "Otro",
+};
+
+/** Lee el filtro de la URL; cualquier otro valor es "todas". */
+export function parseFilter(value: string | undefined): ReportFilter {
+  return (REPORT_FILTERS as readonly string[]).includes(value ?? "") ? (value as ReportFilter) : "todas";
+}
+
+/** Se queda con las reservas de la plataforma elegida. */
+export function filterBookings<T extends Pick<Booking, "source">>(bookings: T[], filter: ReportFilter): T[] {
+  if (filter === "todas") return bookings;
+  const source: BookingSource = filter === "privado" ? "manual" : filter;
+  return bookings.filter((b) => b.source === source);
+}
+
+type IncomeBooking = ReportBooking & Pick<Booking, "currency" | "total_price" | "deposit">;
+
+export type Money = {
+  /** Suma de los precios. */
+  total: number;
+  /** Suma de las señas. */
+  deposit: number;
+  /** Precio − seña. */
+  pending: number;
+  /** Reservas con precio en esta moneda. */
+  count: number;
+};
+
+export type IncomeRow = {
+  month: string;
+  ARS: Money;
+  USD: Money;
+  /** Reservas privadas sin precio cargado. */
+  noPrice: number;
+};
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Ingresos de las reservas privadas por mes de llegada (check-in). Pesos y
+ * dólares van por separado, sin convertir. Airbnb y Booking no mandan precios,
+ * así que no entran. Las canceladas no cuentan.
+ */
+export function income(bookings: IncomeBooking[], year: number): { rows: IncomeRow[]; totals: IncomeRow } {
+  const money = (): Money => ({ total: 0, deposit: 0, pending: 0, count: 0 });
+  const empty = (month: string): IncomeRow => ({
+    month,
+    ARS: money(),
+    USD: money(),
+    noPrice: 0,
+  });
+  const rows = monthsOfYear(year).map(empty);
+  const totals = empty(String(year));
+  const index = new Map(rows.map((r, i) => [r.month, i]));
+
+  for (const b of bookings) {
+    if (b.source !== "manual" || b.status === "cancelada") continue;
+    const i = index.get(monthOf(b.check_in));
+    if (i === undefined) continue;
+    for (const r of [rows[i], totals]) {
+      if (b.total_price == null) {
+        r.noPrice++;
+        continue;
+      }
+      const m = r[b.currency === "USD" ? "USD" : "ARS"];
+      const deposit = b.deposit ?? 0;
+      m.total = round2(m.total + b.total_price);
+      m.deposit = round2(m.deposit + deposit);
+      m.pending = round2(m.pending + b.total_price - deposit);
+      m.count++;
+    }
+  }
+  return { rows, totals };
 }
