@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/data";
 import { todayAR } from "@/lib/dates";
+import { isAllowedSourceUrl, normalizeSourceUrl } from "@/lib/ical/source-url";
 import { syncAllSources, type SourceResult } from "@/lib/ical/sync";
 import { SOURCE_LABELS, type BookingSource } from "@/lib/types";
 
@@ -10,16 +11,6 @@ export type SourceFormState = { errors: string[]; message?: string } | null;
 export type SyncState = { results: SourceResult[]; at: string } | { error: string } | null;
 
 const PLATFORMS = ["airbnb", "booking"] as const;
-
-function checkUrl(raw: string): string | null {
-  try {
-    // Algunos links vienen como webcal://, que es lo mismo que https://
-    const u = new URL(raw.replace(/^webcal:\/\//i, "https://"));
-    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Guarda (o borra, si queda vacío) el link iCal de una plataforma y sincroniza esa propiedad. */
 export async function saveSource(_prev: SourceFormState, formData: FormData): Promise<SourceFormState> {
@@ -46,12 +37,12 @@ export async function saveSource(_prev: SourceFormState, formData: FormData): Pr
     return { errors: [], message: `Se quitó el link de ${label}.` };
   }
 
-  const url = checkUrl(raw);
+  const url = normalizeSourceUrl(raw);
   if (!url) return { errors: [`El link de ${label} no parece válido. Tiene que empezar con https://`] };
-  if (platform === "airbnb" && !/airbnb\./i.test(url)) {
+  if (platform === "airbnb" && !isAllowedSourceUrl("airbnb", url)) {
     return { errors: ["Ese link no es de Airbnb. Copiá el de Airbnb → Calendario → Disponibilidad → Exportar calendario."] };
   }
-  if (platform === "booking" && !/booking\.com/i.test(url)) {
+  if (platform === "booking" && !isAllowedSourceUrl("booking", url)) {
     return { errors: ["Ese link no es de Booking. Copiá el de Booking → Tarifas y disponibilidad → Sincronizar calendarios → Exportar."] };
   }
   if (/\/api\/ical\//.test(url)) {

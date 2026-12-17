@@ -3,6 +3,9 @@ on:
   pull_request:
   push:
     branches: [main]
+# Solo lectura: esta tarea no necesita escribir nada en el repo.
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
