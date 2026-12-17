@@ -1,0 +1,32 @@
+name: Publicar paquete del login
+# Copia packages/login a la rama "paquete-login" (y crea el tag login-vX.Y.Z)
+# para poder instalarlo en otros proyectos directo desde GitHub:
+#   npm install github:ralphjacoby1-web/Reservation_calendar#paquete-login
+on:
+  push:
+    branches: [main]
+    paths: ["packages/login/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Separar packages/login en su propia rama
+        run: |
+          git subtree split --prefix=packages/login -b paquete-login
+          git push --force origin paquete-login
+      - name: Tag con la versión
+        run: |
+          version=$(node -p "require('./packages/login/package.json').version")
+          tag="login-v$version"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "El tag $tag ya existe; para publicar una versión nueva subí el número en packages/login/package.json."
+          else
+            git tag "$tag" paquete-login
+            git push origin "$tag"
+          fi
