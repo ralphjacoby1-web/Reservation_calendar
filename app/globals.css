@@ -49,8 +49,10 @@
   --color-today: var(--today);
   --font-sans: var(--font-app-sans);
 
-  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
-  --shadow-pop: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-soft:
+    0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-pop:
+    0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
 
   --animate-pop-in: pop-in 160ms ease-out;
   --animate-fade-in: fade-in 160ms ease-out;
@@ -95,7 +97,11 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 30rem at 70% -10%, rgb(255 255 255 / 0.04), transparent 70%),
+    radial-gradient(
+      60rem 30rem at 70% -10%,
+      rgb(255 255 255 / 0.04),
+      transparent 70%
+    ),
     var(--background);
 }
 
@@ -115,6 +121,25 @@ details.disclosure > summary::-webkit-details-marker {
 }
 details.disclosure[open] > summary .disclosure-chevron {
   transform: rotate(90deg);
+}
+
+/* Barrita de carga de arriba: avanza rápido al principio y cada vez más lento. */
+.nav-progress {
+  animation: nav-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+/* Pantallas de carga: aparecen con un fundido y un pequeño retraso, así una
+   carga rápida no llega a mostrar un parpadeo. */
+.skeleton-in {
+  animation: fade-in 250ms ease-out 120ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
