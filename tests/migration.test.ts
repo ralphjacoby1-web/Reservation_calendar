@@ -22,7 +22,7 @@ const SUPABASE_STUB = `
 beforeAll(async () => {
   db = await PGlite.create({ extensions: { btree_gist } });
   await db.exec(SUPABASE_STUB);
-  for (const f of ["0001_base.sql", "0002_fix_profile_trigger.sql", "0003_ical_sync.sql"]) {
+  for (const f of ["0001_base.sql", "0002_fix_profile_trigger.sql", "0003_ical_sync.sql", "0004_avisos.sql"]) {
     await db.exec(readFileSync(path.join(__dirname, "../supabase/migrations", f), "utf8"));
   }
   const res = await db.query<{ id: string }>(
@@ -74,5 +74,38 @@ describe("migración repetida", () => {
     await expect(db.exec(sql)).resolves.toBeTruthy();
     const r = await db.query<{ n: number }>(`select count(*)::int as n from properties`);
     expect(r.rows[0].n).toBe(2);
+  });
+});
+
+describe("avisos (0004)", () => {
+  it("export_changed_at cambia con las fechas, no con las notas", async () => {
+    const r = await db.query<{ id: string; t: string }>(
+      `insert into bookings (property_id, check_in, check_out, guest_name) values ($1, '2027-05-01', '2027-05-03', 'y')
+       returning id, export_changed_at::text as t`,
+      [propB],
+    );
+    const { id, t } = r.rows[0];
+    const at = async () =>
+      (await db.query<{ t: string }>(`select export_changed_at::text as t from bookings where id = $1`, [id])).rows[0].t;
+    await db.exec(`select pg_sleep(0.01)`);
+    await db.query(`update bookings set notes = 'hola' where id = $1`, [id]);
+    expect(await at()).toBe(t);
+    await db.query(`update bookings set check_out = '2027-05-04' where id = $1`, [id]);
+    expect(await at()).not.toBe(t);
+  });
+
+  it("guarda la última lectura por propiedad y plataforma", async () => {
+    await db.query(`insert into ical_export_fetches (property_id, platform) values ($1, 'airbnb')`, [propA]);
+    await expect(
+      db.query(`insert into ical_export_fetches (property_id, platform) values ($1, 'airbnb')`, [propA]),
+    ).rejects.toBeTruthy();
+    await expect(
+      db.query(`insert into ical_export_fetches (property_id, platform) values ($1, 'otro')`, [propA]),
+    ).rejects.toBeTruthy();
+  });
+
+  it("se puede volver a correr", async () => {
+    const sql = readFileSync(path.join(__dirname, "../supabase/migrations/0004_avisos.sql"), "utf8");
+    await expect(db.exec(sql)).resolves.toBeTruthy();
   });
 });

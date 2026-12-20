@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { parseBookingForm } from "@/lib/booking-form";
 import { findOverlap, getProperties, requireUser } from "@/lib/data";
 import { formatDate, monthOf } from "@/lib/dates";
+import { notifyNewManualBooking } from "@/lib/whatsapp";
 
 export type FormState = { errors: string[] } | null;
 
@@ -66,6 +68,18 @@ export async function saveBooking(_prev: FormState, formData: FormData): Promise
       return { errors: ["Las fechas se superponen con otra reserva de la misma propiedad."] };
     }
     return { errors: [`No se pudo guardar: ${error.message}`] };
+  }
+
+  // Reserva manual nueva: aviso por WhatsApp para bloquear las fechas en Airbnb / Booking.
+  if (!id) {
+    after(() =>
+      notifyNewManualBooking({
+        propertyId: b.property_id,
+        guestName: b.guest_name,
+        checkIn: b.check_in,
+        checkOut: b.check_out,
+      }),
+    );
   }
 
   revalidatePath("/calendario");

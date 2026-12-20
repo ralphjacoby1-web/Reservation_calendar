@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { computeNotifications, type Notification } from "@/lib/notifications";
 import type { Booking, Property } from "@/lib/types";
 
 /**
@@ -126,3 +127,28 @@ export async function getExportTokens(): Promise<Map<string, string>> {
   if (error) throw new Error(error.message);
   return new Map((data ?? []).map((r) => [r.id, r.export_token]));
 }
+
+/**
+ * Avisos importantes: reservas que Airbnb o Booking todavía no leyeron.
+ * Si falta correr la migración 0004, no muestra nada en vez de romper la pantalla.
+ */
+export const getNotifications = cache(async (today: string): Promise<Notification[]> => {
+  const { supabase } = await requireUser();
+  const [bookings, fetches, sources, properties] = await Promise.all([
+    supabase
+      .from("bookings")
+      .select("id, property_id, guest_name, check_in, check_out, source, export_changed_at")
+      .in("status", ["confirmada", "conflicto"])
+      .gt("check_out", today),
+    supabase.from("ical_export_fetches").select("property_id, platform, last_fetched_at"),
+    supabase.from("ical_sources").select("property_id, platform"),
+    supabase.from("properties").select("id, name").eq("active", true),
+  ]);
+  if (bookings.error || fetches.error || sources.error || properties.error) return [];
+  return computeNotifications({
+    bookings: bookings.data ?? [],
+    fetches: fetches.data ?? [],
+    sources: sources.data ?? [],
+    properties: properties.data ?? [],
+  });
+});
